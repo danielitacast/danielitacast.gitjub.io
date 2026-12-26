@@ -1,0 +1,144 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      :root { color-scheme: light; font-family: Arial, sans-serif; color: #24202b; }
+      body { margin: 0; background: #f7f5fa; }
+      main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      h1 { font-size: 24px; margin: 0; }
+      button, select { border: 1px solid #d8cce8; border-radius: 8px; padding: 9px 12px; background: white; }
+      button { cursor: pointer; font-weight: 700; }
+      button:hover { background: #f0e9fa; }
+      #message { min-height: 20px; margin: 16px 0; color: #55416c; }
+      .orders { display: grid; gap: 12px; }
+      article { background: white; border: 1px solid #e6deee; border-radius: 12px; padding: 16px; }
+      .top, .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .id { font-weight: 800; }
+      .muted { color: #685f70; font-size: 14px; }
+      .items { white-space: pre-wrap; overflow-wrap: anywhere; }
+      .actions { margin-top: 12px; }
+      @media (max-width: 600px) {
+        main { padding: 18px 12px; }
+        h1 { font-size: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>VÉRTIX · Pedidos en línea</h1>
+        <button type="button" id="refresh">Actualizar</button>
+      </header>
+      <p id="message" role="status" aria-live="polite">Cargando pedidos…</p>
+      <section id="orders" class="orders" aria-label="Pedidos recibidos"></section>
+    </main>
+    <script>
+      const statuses = [
+        'Nuevo Pedido',
+        'Confirmado / Pagado',
+        'Enviado',
+        'Entregado',
+        'Cancelado',
+        'Reembolsado'
+      ];
+      const message = document.getElementById('message');
+      const ordersContainer = document.getElementById('orders');
+
+      function addText(parent, tag, className, value) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        element.textContent = value == null ? '' : String(value);
+        parent.appendChild(element);
+        return element;
+      }
+
+      function loadOrders() {
+        const runner = window.google && window.google.script && window.google.script.run;
+        if (!runner) {
+          message.textContent = 'Este panel debe abrirse desde el enlace privado de Google Apps Script.';
+          return;
+        }
+        message.textContent = 'Cargando pedidos…';
+        runner
+          .withSuccessHandler(renderOrders)
+          .withFailureHandler(error => {
+            message.textContent = error && error.message
+              ? error.message
+              : 'No se pudieron cargar los pedidos.';
+          })
+          .listAdminOrders();
+      }
+
+      function renderOrders(orders) {
+        ordersContainer.replaceChildren();
+        if (!Array.isArray(orders) || orders.length === 0) {
+          message.textContent = 'Aún no hay pedidos registrados.';
+          return;
+        }
+        message.textContent = `${orders.length} pedido(s) recientes`;
+
+        for (const order of orders) {
+          const card = document.createElement('article');
+          const top = document.createElement('div');
+          top.className = 'top';
+          addText(top, 'span', 'id', `Pedido ${order.id}`);
+          addText(top, 'span', 'muted', order.createdAt);
+          card.appendChild(top);
+
+          addText(card, 'p', '', order.customer);
+          addText(card, 'p', 'muted', `${order.phone}${order.email ? ` · ${order.email}` : ''}`);
+          addText(card, 'p', 'muted', `${order.city} · ${order.address}`);
+          addText(card, 'p', 'items', order.items);
+          addText(card, 'p', '', `${Number(order.total || 0).toLocaleString('es-CO')} COP · ${order.payment}`);
+
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', `Estado del pedido ${order.id}`);
+          for (const status of statuses) {
+            const option = document.createElement('option');
+            option.value = status;
+            option.textContent = status;
+            option.selected = status === order.status;
+            select.appendChild(option);
+          }
+          const save = document.createElement('button');
+          save.type = 'button';
+          save.textContent = 'Guardar estado';
+          save.addEventListener('click', () => saveStatus(order.id, select.value, save));
+          actions.append(select, save);
+          card.appendChild(actions);
+          ordersContainer.appendChild(card);
+        }
+      }
+
+      function saveStatus(orderId, status, button) {
+        const runner = window.google && window.google.script && window.google.script.run;
+        if (!runner) {
+          message.textContent = 'Este panel debe abrirse desde el enlace privado de Google Apps Script.';
+          return;
+        }
+        button.disabled = true;
+        message.textContent = `Guardando estado de ${orderId}…`;
+        runner
+          .withSuccessHandler(() => {
+            message.textContent = `Estado guardado para ${orderId}.`;
+            button.disabled = false;
+          })
+          .withFailureHandler(error => {
+            message.textContent = error && error.message
+              ? error.message
+              : 'No se pudo guardar el estado.';
+            button.disabled = false;
+          })
+          .updateAdminOrderStatus(orderId, status);
+      }
+
+      document.getElementById('refresh').addEventListener('click', loadOrders);
+      loadOrders();
+    </script>
+  </body>
+</html>

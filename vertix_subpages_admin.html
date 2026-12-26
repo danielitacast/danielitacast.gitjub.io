@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VÉRTIX Admin — Panel de Pedidos, Edición y Catálogo</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Cormorant Garamond & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vertix: {
+              white: '#FFFFFF',
+              smoke: '#F8F5EF',
+              lavender: '#E6DDCC',
+              lavenderLight: '#F1EBDF',
+              violet: '#1D1C19',
+              violetHover: '#080808',
+              charcoal: '#171714',
+              muted: '#777269'
+            }
+          },
+          fontFamily: {
+            sans: ['Manrope', 'sans-serif'],
+            display: ['Cormorant Garamond', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F5EF;
+      color: #171714;
+      font-family: 'Manrope', sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    h1, h2 {
+      letter-spacing: -0.025em;
+    }
+    .shadow-vertix {
+      box-shadow: 0 10px 30px -10px rgba(29, 28, 25, 0.22);
+    }
+  </style>
+</head>
+<body class="bg-vertix-smoke text-vertix-charcoal antialiased selection:bg-vertix-lavender selection:text-vertix-charcoal">
+
+  <!-- TOP ADMIN BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-vertix-lavender">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between h-16 sm:h-20 gap-3">
+        
+        <!-- Admin Brand -->
+        <a href="index.html" class="flex items-center gap-3 group" title="Ir a la tienda VÉRTIX">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vertix-violet to-vertix-violetHover flex items-center justify-center shadow-sm">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 7L16 26L27 7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M11 7L16 16L21 7" stroke="#E6DDCC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="16" cy="26" r="2.2" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-xl text-vertix-charcoal leading-none">VÉRTIX</span>
+              <span class="px-2 py-0.5 rounded-full bg-vertix-lavender text-vertix-violet text-[10px] font-extrabold uppercase tracking-wider">Panel Administradora</span>
+            </div>
+            <p class="text-[11px] text-vertix-muted mt-0.5">Gestión de Pedidos Entrantes, Edición y Catálogo • Daniela Castro</p>
+          </div>
+        </a>
+
+        <!-- Navigation Tabs & Quick Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="orderSyncLabel" class="hidden xl:inline text-[10px] font-bold text-vertix-muted border border-vertix-lavender rounded-full px-3 py-1.5 bg-vertix-smoke">
+            Pedidos guardados en este navegador
+          </span>
+
+          <a
+            href="index.html"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-vertix-lavenderLight text-vertix-charcoal border border-vertix-violet/40 text-xs font-bold transition flex items-center gap-1.5"
+            title="Abrir la tienda VÉRTIX"
+          >
+            <i data-lucide="store" class="w-4 h-4 text-vertix-violet"></i>
+            <span class="hidden sm:inline">Ver Tienda</span>
+          </a>
+
+          <a
+            id="cloudOrdersDashboardLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition"
+          >Pedidos en línea</a>
+
+          <button 
+            onclick="openImportWhatsAppModal()" 
+            class="px-3.5 py-2 rounded-xl bg-vertix-lavenderLight hover:bg-vertix-lavender text-vertix-charcoal border border-vertix-violet/40 text-xs font-bold transition flex items-center gap-1.5"
+          >
+            <i data-lucide="clipboard-paste" class="w-4 h-4 text-vertix-violet"></i>
+            <span>Registrar Pedido de WhatsApp</span>
+          </button>
+
+          <button 
+            onclick="exportOrdersCSV()" 
+            class="px-3.5 py-2 rounded-xl bg-vertix-violet hover:bg-vertix-violetHover text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
+          >
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Actualizar y Descargar Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-Navigation Tabs -->
+      <div class="flex items-center gap-2 py-2.5 border-t border-gray-100 overflow-x-auto">
+        <button 
+          id="tabOrdersBtn"
+          onclick="switchAdminTab('orders')" 
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-vertix-violet text-white transition flex items-center gap-2 shrink-0"
+        >
+          <i data-lucide="package-check" class="w-4 h-4"></i>
+          <span>Pedidos Recibidos (<span id="tabOrderBadge">0</span>)</span>
+        </button>
+
+        <button 
+          id="tabProductsBtn"
+          onclick="switchAdminTab('products')" 
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-vertix-smoke text-vertix-charcoal hover:bg-vertix-lavenderLight transition flex items-center gap-2 shrink-0"
+        >
+          <i data-lucide="edit-3" class="w-4 h-4 text-vertix-violet"></i>
+          <span>Editar Catálogo & Precios (<span id="tabProductBadge">8</span>)</span>
+        </button>
+
+        <button 
+          id="tabPagesBtn"
+          onclick="switchAdminTab('pages')" 
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-vertix-smoke text-vertix-charcoal hover:bg-vertix-lavenderLight transition flex items-center gap-2 shrink-0"
+        >
+          <i data-lucide="layout-template" class="w-4 h-4 text-vertix-violet"></i>
+          <span>Subpáginas, Presentación & Redes</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-vertix-lavender shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-vertix-muted">Total Pedidos</span>
+          <span class="w-8 h-8 rounded-xl bg-vertix-lavenderLight text-vertix-violet flex items-center justify-center">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpiTotalOrders" class="font-display font-extrabold text-2xl text-vertix-charcoal mt-2">0</p>
+        <p class="text-[11px] text-vertix-charcoal font-semibold mt-0.5">Sincronizado con tienda web</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-vertix-lavender shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-vertix-muted">Pendientes / Por Despachar</span>
+          <span class="w-8 h-8 rounded-xl bg-vertix-lavenderLight text-vertix-charcoal flex items-center justify-center">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpiPendingOrders" class="font-display font-extrabold text-2xl text-vertix-charcoal mt-2">0</p>
+        <p class="text-[11px] text-vertix-muted mt-0.5">Requieren confirmación o guía</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-vertix-lavender shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-vertix-muted">Ventas Confirmadas</span>
+          <span class="w-8 h-8 rounded-xl bg-vertix-lavenderLight text-vertix-charcoal flex items-center justify-center">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpiTotalRevenue" class="font-display font-extrabold text-xl sm:text-2xl text-vertix-violet mt-2">$0</p>
+        <p class="text-[11px] text-vertix-muted mt-0.5">Pesos Colombianos (COP)</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-vertix-lavender shadow-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-vertix-muted">Productos Activos</span>
+          <span class="w-8 h-8 rounded-xl bg-vertix-lavenderLight text-vertix-violet flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpiActiveProducts" class="font-display font-extrabold text-2xl text-vertix-charcoal mt-2">8</p>
+        <p class="text-[11px] text-vertix-muted mt-0.5">Listos para editar precios/stock</p>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 1: ORDERS MANAGEMENT (RECEIVE, VIEW & EDIT ORDERS)
+         ========================================================== -->
+    <section id="ordersSection" class="space-y-4">
+      
+      <!-- Filter & Search Bar -->
+      <div class="bg-white p-4 rounded-2xl border border-vertix-lavender flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-vertix-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input 
+            type="text" 
+            id="orderSearchInput"
+            oninput="renderOrdersTable()"
+            placeholder="Buscar por # pedido, cliente, ciudad o producto..." 
+            class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm outline-none focus:border-vertix-violet"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="orderStatusFilter" onchange="renderOrdersTable()" class="bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 text-xs font-semibold text-vertix-charcoal outline-none focus:border-vertix-violet">
+            <option value="Todos">Todos los Estados</option>
+            <option value="Nuevo Pedido">🟡 Nuevo Pedido</option>
+            <option value="Confirmado / Pagado">🔵 Confirmado / Pagado</option>
+            <option value="Enviado">🟣 Enviado</option>
+            <option value="Entregado">🟢 Entregado</option>
+            <option value="Cancelado">🔴 Cancelado</option>
+          </select>
+
+          <button onclick="openNewOrderModal()" class="px-4 py-2 rounded-xl bg-vertix-violet hover:bg-vertix-violetHover text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Crear Pedido Manual</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Orders Responsive Table -->
+      <div class="bg-white rounded-3xl border border-vertix-lavender shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-vertix-lavenderLight text-vertix-charcoal font-bold border-b border-vertix-lavender text-xs uppercase tracking-wider">
+                <th class="p-4">Pedido & Fecha</th>
+                <th class="p-4">Comprador & Entrega</th>
+                <th class="p-4">Productos Solicitados</th>
+                <th class="p-4">Medio de Pago</th>
+                <th class="p-4">Total</th>
+                <th class="p-4">Estado (Editable)</th>
+                <th class="p-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-gray-100">
+              <!-- Populated dynamically via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 2: CATALOG EDITOR (EDIT PRICES, DISCOUNTS, STOCK & MEDIA)
+         ========================================================== -->
+    <section id="productsSection" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-vertix-lavender flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-base text-vertix-charcoal">Editor de Catálogo VÉRTIX</h2>
+          <p class="text-xs text-vertix-muted">Modifica precios, descuentos, inventario disponible o agrega nuevas referencias.</p>
+        </div>
+        <button onclick="openProductEditorModal()" class="px-4 py-2.5 rounded-xl bg-vertix-violet hover:bg-vertix-violetHover text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Agregar Nuevo Producto</span>
+        </button>
+      </div>
+
+      <div id="adminProductsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW 3: SUBPAGES, PRESENTATION PHOTO & SOCIAL LINKS EDITOR
+         ========================================================== -->
+    <section id="pagesSection" class="hidden space-y-6">
+      <form onsubmit="saveSiteSettings(event)" class="space-y-6">
+        
+        <!-- 1. Social Links (WhatsApp & TikTok) -->
+        <div class="bg-white p-5 sm:p-6 rounded-3xl border border-vertix-lavender shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-vertix-lavender pb-3">
+            <span class="w-9 h-9 rounded-xl bg-vertix-lavenderLight text-vertix-violet flex items-center justify-center">
+              <i data-lucide="share-2" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h2 class="font-display font-bold text-base text-vertix-charcoal">Enlaces de Redes Sociales (Pie de Página)</h2>
+              <p class="text-xs text-vertix-muted">Pega aquí los enlaces de tus botones de WhatsApp y TikTok que aparecen abajo en la tienda.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-bold text-vertix-charcoal mb-1">Enlace Botón WhatsApp *</label>
+              <input type="url" id="cfgWhatsappUrl" required placeholder="https://wa.me/573161035995" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3.5 py-2.5 outline-none focus:border-vertix-violet" />
+            </div>
+            <div>
+              <label class="block font-bold text-vertix-charcoal mb-1">Enlace Botón TikTok *</label>
+              <input type="url" id="cfgTiktokUrl" required placeholder="https://www.tiktok.com/@tu_usuario" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3.5 py-2.5 outline-none focus:border-vertix-violet" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-bold text-vertix-charcoal mb-1">Panel privado de pedidos en línea</label>
+              <input type="url" id="cfgOrdersDashboardUrl" placeholder="https://script.google.com/macros/s/.../exec?view=admin" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3.5 py-2.5 outline-none focus:border-vertix-violet" />
+              <p class="mt-1 text-[11px] text-vertix-muted">Pega aquí la URL del despliegue privado de Apps Script para abrir pedidos desde otros dispositivos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Presentation Photo & Bio -->
+        <div class="bg-white p-5 sm:p-6 rounded-3xl border border-vertix-lavender shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-vertix-lavender pb-3">
+            <span class="w-9 h-9 rounded-xl bg-vertix-lavenderLight text-vertix-violet flex items-center justify-center">
+              <i data-lucide="user-check" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h2 class="font-display font-bold text-base text-vertix-charcoal">Foto y Descripción de "Presentación"</h2>
+              <p class="text-xs text-vertix-muted">Coloca el enlace de tu foto personal (formato vertical 4:5) y tu texto de presentación.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center text-xs">
+            <div class="md:col-span-3">
+              <div class="aspect-[4/5] w-32 mx-auto rounded-2xl overflow-hidden border border-vertix-lavender bg-vertix-smoke">
+                <img id="cfgPresPreviewImg" src="assets/contactanos/danielavertix2.jpeg" onerror="this.src='https://placehold.co/400x500/E6E0F8/2D2A32?text=Tu+Foto'" class="w-full h-full object-cover" />
+              </div>
+            </div>
+            <div class="md:col-span-9 space-y-3">
+              <div>
+                <label class="block font-bold text-vertix-charcoal mb-1">Enlace o Archivo de tu Foto (Mismo formato y tamaño) *</label>
+                <input type="text" id="cfgPresPhoto" oninput="document.getElementById('cfgPresPreviewImg').src=this.value" required placeholder="Ej. assets/contactanos/danielavertix2.jpeg" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3.5 py-2.5 outline-none focus:border-vertix-violet" />
+              </div>
+              <div>
+                <label class="block font-bold text-vertix-charcoal mb-1">Descripción de Confianza para tus Compradores *</label>
+                <textarea id="cfgPresBio" rows="3" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3.5 py-2 outline-none focus:border-vertix-violet"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Independent Subpages Editor (7 Navigation Buttons) -->
+        <div class="bg-white p-5 sm:p-6 rounded-3xl border border-vertix-lavender shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-vertix-lavender pb-3">
+            <span class="w-9 h-9 rounded-xl bg-vertix-lavenderLight text-vertix-violet flex items-center justify-center">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </span>
+            <div>
+              <h2 class="font-display font-bold text-base text-vertix-charcoal">Editor Independiente de Subpáginas (7 Botones)</h2>
+              <p class="text-xs text-vertix-muted">Personaliza el encabezado de cada subpágina y asigna el nombre libre al 7.º botón.</p>
+            </div>
+          </div>
+
+          <div id="subpagesEditorList" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-6 py-3 rounded-full bg-vertix-violet hover:bg-vertix-violetHover text-white text-xs sm:text-sm font-bold shadow-vertix transition flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Guardar y Sincronizar con la Tienda</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================
+       MODAL 1: EDIT / CREATE ORDER MODAL
+       ========================================================== -->
+  <div id="editOrderModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-vertix-lavender space-y-4 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-vertix-lavender">
+        <div>
+          <h3 id="orderModalTitle" class="font-display font-extrabold text-lg text-vertix-charcoal">Editar Pedido</h3>
+          <p class="text-xs text-vertix-muted">Actualiza dirección, tallas, estado del envío o valor total</p>
+        </div>
+        <button onclick="closeEditOrderModal()" class="p-1.5 rounded-full hover:bg-vertix-smoke text-vertix-muted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="orderEditForm" onsubmit="saveOrderChanges(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="editOrderIdHidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-vertix-charcoal mb-1">Nombre del Cliente *</label>
+            <input type="text" id="editCustName" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+          </div>
+          <div>
+            <label class="block font-bold text-vertix-charcoal mb-1">WhatsApp del Cliente *</label>
+            <input type="text" id="editCustPhone" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-vertix-charcoal mb-1">Ciudad *</label>
+            <input type="text" id="editCustCity" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+          </div>
+          <div>
+            <label class="block font-bold text-vertix-charcoal mb-1">Dirección de Entrega *</label>
+            <input type="text" id="editCustAddress" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-vertix-lavender bg-vertix-smoke p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-vertix-violet">Selección del cliente</p>
+              <h4 class="font-display font-bold text-base text-vertix-charcoal">Productos solicitados</h4>
+            </div>
+            <span id="editOrderItemCount" class="px-2.5 py-1 rounded-full bg-white border border-vertix-lavender text-[10px] font-bold text-vertix-violet">0 artículos</span>
+          </div>
+          <div id="editOrderProductCards" class="max-h-72 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-vertix-charcoal mb-1">Detalle de Productos y Tallas *</label>
+          <textarea id="editOrderItems" rows="3" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-vertix-charcoal mb-1">Medio de Pago</label>
+            <select id="editOrderPayment" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet">
+              <option value="Pago Contraentrega (Solo Bogotá)">Pago Contraentrega (Solo Bogotá)</option>
+              <option value="Nequi / Daviplata">Nequi / Daviplata</option>
+              <option value="PSE / Tarjeta">PSE / Tarjeta</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-vertix-charcoal mb-1">Total COP *</label>
+            <input type="number" id="editOrderTotal" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+          </div>
+          <div>
+            <label class="block font-bold text-vertix-charcoal mb-1">Estado del Pedido</label>
+            <select id="editOrderStatus" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 font-bold outline-none focus:border-vertix-violet">
+              <option value="Nuevo Pedido">Nuevo Pedido</option>
+              <option value="Confirmado / Pagado">Confirmado / Pagado</option>
+              <option value="Enviado">Enviado</option>
+              <option value="Entregado">Entregado</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-vertix-charcoal mb-1">Nota interna / Número de Guía Transportadora</label>
+          <input type="text" id="editOrderNotes" placeholder="Ej: Guía Inter Rapidísimo #700123456" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeEditOrderModal()" class="px-4 py-2.5 rounded-xl bg-vertix-smoke text-vertix-charcoal font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-vertix-violet hover:bg-vertix-violetHover text-white font-bold shadow-sm">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       MODAL 2: IMPORT ORDER FROM WHATSAPP MESSAGE
+       ========================================================== -->
+  <div id="importWhatsAppModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-vertix-lavender space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-vertix-lavender">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-full bg-vertix-lavenderLight text-vertix-charcoal flex items-center justify-center">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+          </span>
+          <div>
+            <h3 class="font-display font-extrabold text-base text-vertix-charcoal">Importar Pedido desde WhatsApp</h3>
+            <p class="text-[11px] text-vertix-muted">Pega el mensaje que te llegó de la tienda web para registrarlo automáticamente</p>
+          </div>
+        </div>
+        <button onclick="closeImportWhatsAppModal()" class="p-1.5 rounded-full hover:bg-vertix-smoke text-vertix-muted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <textarea 
+        id="rawWhatsAppText" 
+        rows="7" 
+        placeholder="Pega aquí el mensaje completo que recibió tu WhatsApp (316 103 5995)..."
+        class="w-full bg-vertix-smoke border border-vertix-lavender rounded-2xl p-3 text-xs outline-none focus:border-vertix-violet"
+      ></textarea>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeImportWhatsAppModal()" class="px-4 py-2 rounded-xl bg-vertix-smoke text-xs font-bold">Cerrar</button>
+        <button onclick="parseAndImportWhatsApp()" class="px-5 py-2 rounded-xl bg-vertix-violet hover:bg-vertix-violetHover text-white text-xs font-bold">
+          Procesar y Guardar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       MODAL 3: EDIT / ADD PRODUCT MODAL
+       ========================================================== -->
+  <div id="productEditorModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-vertix-lavender space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-vertix-lavender">
+        <h3 id="prodEditorTitle" class="font-display font-extrabold text-lg text-vertix-charcoal">Editar Producto</h3>
+        <button onclick="closeProductEditorModal()" class="p-1.5 rounded-full hover:bg-vertix-smoke text-vertix-muted">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveProductChanges(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editProdId" />
+        <div>
+          <label class="block font-bold mb-1">Nombre del Producto *</label>
+          <input type="text" id="editProdName" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Categoría / Subpágina</label>
+            <select id="editProdCat" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet">
+              <option value="Casual">Casual</option>
+              <option value="Elegante">Elegante</option>
+              <option value="Alternativo">Alternativo</option>
+              <option value="Calzado">Calzado</option>
+              <option value="Cabeza">Cabeza</option>
+              <option value="Torso">Torso</option>
+              <option value="Piernas">Piernas</option>
+              <option value="Pies">Pies</option>
+              <option value="Accesorios">Accesorios</option>
+              <option value="Personalizada" id="optCustomCat">Personalizada (Botón 7)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Stock Disponible *</label>
+            <input type="number" id="editProdStock" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Precio Venta (COP) *</label>
+            <input type="number" id="editProdPrice" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Descuento (%) *</label>
+            <input type="number" id="editProdDiscount" min="0" max="90" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">URL de Imagen HD *</label>
+          <input type="url" id="editProdImage" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeProductEditorModal()" class="px-4 py-2 rounded-xl bg-vertix-smoke font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-vertix-violet hover:bg-vertix-violetHover text-white font-bold">Guardar Producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 pointer-events-none space-y-2"></div>
+
+  <!-- JAVASCRIPT ADMIN LOGIC -->
+  <script>
+    // Start clean with zero preloaded orders; automatically syncs new orders from VÉRTIX storefront
+    let adminOrders = JSON.parse(localStorage.getItem('vertix_orders_db') || '[]');
+
+
+    function syncOrdersStorage() {
+      localStorage.setItem('vertix_orders_db', JSON.stringify(adminOrders));
+      updateOrderSyncLabel();
+      if ('BroadcastChannel' in window) {
+        const orderChannel = new BroadcastChannel('vertix_orders');
+        orderChannel.postMessage({
+          type: 'orders-updated',
+          orders: adminOrders
+        });
+        orderChannel.close();
+      }
+    }
+
+    // Listen for real-time new orders placed in the storefront tab
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'vertix_orders_db') {
+        adminOrders = JSON.parse(e.newValue || '[]');
+        renderOrdersTable();
+        updateOrderSyncLabel();
+        showToast('🔔 ¡Nuevo pedido recibido desde la tienda VÉRTIX!');
+      }
+      if (e.key === 'vertix_catalog_db') {
+        adminProducts = JSON.parse(e.newValue || '[]');
+        renderAdminProducts();
+      }
+    });
+
+    if ('BroadcastChannel' in window) {
+      const catalogChannel = new BroadcastChannel('vertix_catalog');
+      catalogChannel.onmessage = event => {
+        if (event.data?.type !== 'catalog-updated' || !Array.isArray(event.data.products)) return;
+        adminProducts = event.data.products;
+        renderAdminProducts();
+      };
+    }
+
+    // Shared Default Catalog synced with Customer Storefront
+    const DEFAULT_CATALOG = [
+      { id: 1, sku: 'VTX-ALT-01', name: 'Chaqueta Alternativa Urban Edge', category: 'Alternativo', price: 159900, oldPrice: 210000, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro Carbón', 'Grafito'], stock: 14, image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-girl-in-alternative-fashion-posing-39879-large.mp4', videoCaption: 'Corte estructurado en eco-cuero mate con herrajes metálicos.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 8 },
+
+      { id: 3, sku: 'VTX-CAL-03', name: 'Botines Plataforma Chunky Dark', category: 'Calzado', price: 185000, oldPrice: 245000, discount: 24, variants: ['36', '37', '38', '39', '40'], colors: ['Negro Mate'], stock: 11, image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-woman-walking-in-black-boots-42491-large.mp4', videoCaption: 'Suela liviana antideslizante de 5 cm con ajuste lateral.', sizeGuide: '36: 23cm | 37: 23.5cm | 38: 24.5cm | 39: 25cm | 40: 25.5cm', complementId: 1 },
+      { id: 4, sku: 'VTX-ACC-04', name: 'Reloj Cronógrafo Vértix Minimal Black', category: 'Accesorios', price: 129900, oldPrice: 180000, discount: 28, variants: ['Única'], colors: ['Negro / Plata', 'Dorado'], stock: 20, image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-close-up-of-a-woman-wearing-jewelry-40893-large.mp4', videoCaption: 'Caja en acero inoxidable resistente a salpicaduras y pulso ajustable.', sizeGuide: 'Diámetro de caja: 40mm | Pulso ajustable de 16cm a 22cm', complementId: 2 },
+      { id: 5, sku: 'VTX-CAS-05', name: 'Conjunto Oversize Casual Essential', category: 'Casual', price: 115000, oldPrice: 155000, discount: 26, variants: ['S', 'M', 'L'], colors: ['Blanco Humo', 'Lila Suave'], stock: 18, image: 'https://images.unsplash.com/photo-1515886657613-9f35b0c78f?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-young-woman-walking-in-elegant-clothes-42488-large.mp4', videoCaption: 'Algodón peruano de 240 gramos suave al tacto y fresco.', sizeGuide: 'S: Largo 68cm | M: Largo 70cm | L: Largo 72cm', complementId: 6 },
+      { id: 6, sku: 'VTX-ACC-06', name: 'Gafas de Sol Geométricas Retro UV400', category: 'Accesorios', price: 54900, oldPrice: 79000, discount: 30, variants: ['Única'], colors: ['Negro', 'Carey'], stock: 25, image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-girl-in-alternative-fashion-posing-39879-large.mp4', videoCaption: 'Protección UV400 certificada con marco ligero en acetato.', sizeGuide: 'Ancho frontal: 14.2cm | Puente: 1.8cm | Varilla: 14.5cm', complementId: 5 },
+      { id: 7, sku: 'VTX-CAL-07', name: 'Zapatos Derby Casual-Elegante Cuero', category: 'Calzado', price: 179000, oldPrice: 235000, discount: 24, variants: ['38', '39', '40', '41', '42'], colors: ['Miel / Café', 'Negro'], stock: 12, image: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-legs-of-a-woman-walking-in-boots-42494-large.mp4', videoCaption: 'Plantilla ergonómica acolchada para uso prolongado.', sizeGuide: '38: 24.5cm | 39: 25cm | 40: 25.5cm | 41: 26.5cm | 42: 27cm', complementId: 4 },
+      { id: 8, sku: 'VTX-ACC-08', name: 'Anillo Esculpido Vértice Plata 925', category: 'Accesorios', price: 59900, oldPrice: 85000, discount: 30, variants: ['Talla 6', 'Talla 7', 'Talla 8', 'Talla 9'], colors: ['Plata'], stock: 16, image: 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-close-up-of-a-woman-wearing-jewelry-40893-large.mp4', videoCaption: 'Acabado espejo pulido a mano con diseño geométrico.', sizeGuide: 'Talla 6: 16.5mm | Talla 7: 17.3mm | Talla 8: 18.1mm | Talla 9: 18.9mm', complementId: 9 },
+      { id: 9, sku: 'VTX-ACC-09', name: 'Cadena Eslabones Acero & Collar Doble', category: 'Accesorios', price: 49900, oldPrice: 72000, discount: 31, variants: ['45 cm', '50 cm'], colors: ['Plata', 'Dorado'], stock: 30, image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-close-up-of-a-woman-wearing-jewelry-40893-large.mp4', videoCaption: 'No se oscurece ni mancha la piel; cierre mosquetón seguro.', sizeGuide: '45cm: Ajuste cuello alto | 50cm: Caída media sobre pecho', complementId: 1 },
+      { id: 10, sku: 'VTX-ACC-10', name: 'Sombrero Fedora Ala Media Minimal', category: 'Accesorios', price: 74900, oldPrice: 105000, discount: 29, variants: ['M (57cm)', 'L (59cm)'], colors: ['Beige Arena', 'Negro'], stock: 10, image: 'https://images.unsplash.com/photo-1514327605112-b887c0e61c0a?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-young-woman-walking-in-elegant-clothes-42488-large.mp4', videoCaption: 'Paño estructurado con banda interna ajustable.', sizeGuide: 'M: Contorno 56-57cm | L: Contorno 58-59cm', complementId: 2 },
+
+      { id: 12, sku: 'VTX-ALT-12', name: 'Pantalón Cargo Parachute Streetwear', category: 'Alternativo', price: 124900, oldPrice: 169000, discount: 26, variants: ['28', '30', '32', '34'], colors: ['Negro', 'Gris Piedra'], stock: 15, image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-girl-in-alternative-fashion-posing-39879-large.mp4', videoCaption: 'Tela antifluido con ajuste en tobillo y bolsillos utilitarios.', sizeGuide: '28: Cintura 72cm | 30: Cintura 77cm | 32: Cintura 82cm | 34: Cintura 87cm', complementId: 3 },
+      { id: 13, sku: 'VTX-GOT-13', name: 'Botas Góticas Plataforma Alta Hebillas', category: 'Calzado', price: 229900, oldPrice: 295000, discount: 22, variants: ['36', '37', '38', '39', '40'], colors: ['Negro Charol', 'Negro Mate'], stock: 9, image: 'https://images.unsplash.com/photo-1605812860427-4024433a70fd?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-woman-walking-in-black-boots-42491-large.mp4', videoCaption: 'Plataforma ultra ligera de 8 cm con hebillas metálicas y cierre lateral.', sizeGuide: '36: 23cm | 37: 23.5cm | 38: 24.5cm | 39: 25cm | 40: 25.5cm', complementId: 14 },
+      { id: 14, sku: 'VTX-GOT-14', name: 'Corset Brocado Gótico-Romántico Vértice', category: 'Alternativo', price: 119900, oldPrice: 159000, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Marfil Vintage', 'Negro Gótico'], stock: 12, image: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-girl-in-alternative-fashion-posing-39879-large.mp4', videoCaption: 'Varillas flexibles que moldean la cintura con lazada trasera ajustable.', sizeGuide: 'XS: Cintura 60-64cm | S: Cintura 65-69cm | M: Cintura 70-74cm | L: Cintura 75-80cm', complementId: 13 },
+      { id: 15, sku: 'VTX-GOT-15', name: 'Botas Militares Combat Dark Cadenas', category: 'Calzado', price: 215000, oldPrice: 279000, discount: 23, variants: ['36', '37', '38', '39', '40', '41'], colors: ['Negro'], stock: 10, image: 'https://images.unsplash.com/photo-1542280756-74b2f55e73ab?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-legs-of-a-woman-walking-in-boots-42494-large.mp4', videoCaption: 'Cadenas desmontables en acero y suela track antideslizante de alta resistencia.', sizeGuide: '36: 23cm | 37: 23.5cm | 38: 24.5cm | 39: 25cm | 40: 25.5cm | 41: 26.5cm', complementId: 16 },
+      { id: 16, sku: 'VTX-GOT-16', name: 'Choker Gótico Terciopelo & Dije Cruz', category: 'Accesorios', price: 39900, oldPrice: 58000, discount: 31, variants: ['Ajustable'], colors: ['Negro / Plata'], stock: 22, image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-close-up-of-a-woman-wearing-jewelry-40893-large.mp4', videoCaption: 'Terciopelo suave hipoalergénico con cadena extensora en acero.', sizeGuide: 'Contorno ajustable desde 31cm hasta 39cm', complementId: 14 },
+      { id: 17, sku: 'VTX-ALT-17', name: 'Corset Blanco Victoriano', category: 'Alternativo', price: 112500, oldPrice: 150000, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Blanco Victoriano'], stock: 12, image: 'assets/catalago/imagenes/dama/corset%20blanco%20pose%201.jpg', images: ['assets/catalago/imagenes/dama/corset%20blanco%20pose%201.jpg', 'assets/catalago/imagenes/dama/corset%20blanco%20pose%202.jpg', 'assets/catalago/imagenes/dama/corset%20blanco%20pose%20%203.jpg'], videoUrl: 'assets/catalago/videos/corset%20blanco%201.mp4', description: '• Silueta:Buscaba acentuar la figura de reloj de arena, contrastando la cintura estrecha con el pecho realzado y el volumen de las faldas.\n• Estructura y materiales: Llevaba varillas internas (tradicionalmente barbas de ballena y, más adelante, metal) y cordones para ajustarlo. \n• Función y postura: Además de dar forma al vestido, ayudaba a mantener una postura erguida y a repartir el peso de las faldas.', videoCaption: 'Corset blanco victoriano con estructura de varillas y ajuste mediante cordones.', sizeGuide: 'XS: Cintura 60-64cm | S: Cintura 65-69cm | M: Cintura 70-74cm | L: Cintura 75-80cm', complementId: 13 },
+      { id: 18, sku: 'VTX-ALT-18', name: 'Corset Negro Victoriano', category: 'Alternativo', price: 112500, oldPrice: 150000, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Negro Victoriano'], stock: 12, image: 'assets/catalago/imagenes/dama/corset%20negro%20pose%201.jpeg', images: ['assets/catalago/imagenes/dama/corset%20negro%20pose%201.jpeg', 'assets/catalago/imagenes/dama/corset%20negro%20pose%202.jpeg', 'assets/catalago/imagenes/dama/corset%20negro%20pose%203.jpeg'], videoUrl: 'assets/catalago/videos/corset%20negro%201.mp4', description: '• Silueta: Diseño victoriano que acentúa la figura de reloj de arena, contrastando la cintura estrecha con el pecho realzado.\n• Estructura y materiales: Varillas internas y cordones ajustables para moldear la silueta con comodidad.\n• Función y postura: Ayuda a mantener una postura erguida y a repartir el peso del vestido.', videoCaption: 'Corset negro victoriano con estructura de varillas y ajuste mediante cordones.', sizeGuide: 'XS: Cintura 60-64cm | S: Cintura 65-69cm | M: Cintura 70-74cm | L: Cintura 75-80cm', complementId: 13 },
+      { id: 19, sku: 'VTX-ALT-19', name: 'Corset Rosa Victoriano', category: 'Alternativo', price: 112500, oldPrice: 150000, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Rosa Victoriano'], stock: 12, image: 'assets/catalago/imagenes/dama/corset%20rosa%20pose%201.jpeg', images: ['assets/catalago/imagenes/dama/corset%20rosa%20pose%201.jpeg', 'assets/catalago/imagenes/dama/corset%20rosa%20pose%202.jpeg', 'assets/catalago/imagenes/dama/corset%20rosa%20pose%203.jpeg'], description: '• Silueta: Diseño victoriano que acentúa la figura de reloj de arena, contrastando la cintura estrecha con el pecho realzado.\n• Estructura y materiales: Varillas internas y cordones ajustables para moldear la silueta con comodidad.\n• Función y postura: Ayuda a mantener una postura erguida y a repartir el peso del vestido.', videoCaption: 'Corset rosa victoriano con estructura de varillas y ajuste mediante cordones.', sizeGuide: 'XS: Cintura 60-64cm | S: Cintura 65-69cm | M: Cintura 70-74cm | L: Cintura 75-80cm', complementId: 13 },
+      { id: 20, sku: 'VTX-ALT-20', name: 'Corset Rojo-Negro Victoriano', category: 'Alternativo', price: 112500, oldPrice: 150000, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Rojo-Negro Victoriano'], stock: 12, image: 'assets/catalago/imagenes/dama/corset%20rojo-negro%20pose%201.jpeg', images: ['assets/catalago/imagenes/dama/corset%20rojo-negro%20pose%201.jpeg', 'assets/catalago/imagenes/dama/corset%20rojo-negro%20pose%202.jpeg'], description: '• Silueta: Diseño victoriano que acentúa la figura de reloj de arena, contrastando la cintura estrecha con el pecho realzado.\n• Estructura y materiales: Varillas internas y cordones ajustables para moldear la silueta con comodidad.\n• Función y postura: Ayuda a mantener una postura erguida y a repartir el peso del vestido.', videoCaption: 'Corset rojo-negro victoriano con estructura de varillas y ajuste mediante cordones.', sizeGuide: 'XS: Cintura 60-64cm | S: Cintura 65-69cm | M: Cintura 70-74cm | L: Cintura 75-80cm', complementId: 13 },
+      { id: 21, sku: 'VTX-ALT-21', name: 'Corset Rojo Victoriano', category: 'Alternativo', price: 112500, oldPrice: 150000, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Rojo Victoriano'], stock: 12, image: 'assets/catalago/imagenes/dama/corset%20rojo%20pose%201.jpeg', images: ['assets/catalago/imagenes/dama/corset%20rojo%20pose%201.jpeg', 'assets/catalago/imagenes/dama/corset%20rojo%20pose%202.jpeg'], description: '• Silueta: Diseño victoriano que acentúa la figura de reloj de arena, contrastando la cintura estrecha con el pecho realzado.\n• Estructura y materiales: Varillas internas y cordones ajustables para moldear la silueta con comodidad.\n• Función y postura: Ayuda a mantener una postura erguida y a repartir el peso del vestido.', videoCaption: 'Corset rojo victoriano con estructura de varillas y ajuste mediante cordones.', sizeGuide: 'XS: Cintura 60-64cm | S: Cintura 65-69cm | M: Cintura 70-74cm | L: Cintura 75-80cm', complementId: 13 },
+      { id: 22, sku: 'VTX-ALT-22', name: 'Corset Beige Victoriano', category: 'Alternativo', price: 112500, oldPrice: 150000, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Beige Victoriano'], stock: 12, image: 'assets/catalago/imagenes/dama/corset%20beige%20pose%201.jpeg', images: ['assets/catalago/imagenes/dama/corset%20beige%20pose%201.jpeg', 'assets/catalago/imagenes/dama/corset%20beige%20pose%202.jpeg', 'assets/catalago/imagenes/dama/corset%20beige%20pose%203.jpeg'], description: '• Silueta: Diseño victoriano que acentúa la figura de reloj de arena, contrastando la cintura estrecha con el pecho realzado.\n• Estructura y materiales: Varillas internas y cordones ajustables para moldear la silueta con comodidad.\n• Función y postura: Ayuda a mantener una postura erguida y a repartir el peso del vestido.', videoCaption: 'Corset beige victoriano con estructura de varillas y ajuste mediante cordones.', sizeGuide: 'XS: Cintura 60-64cm | S: Cintura 65-69cm | M: Cintura 70-74cm | L: Cintura 75-80cm', complementId: 13 },
+      { id: 23, sku: 'VTX-GOT-23', name: 'Botas Rockeras Plataforma Rebel', category: 'Calzado', price: 239900, oldPrice: 309000, discount: 22, variants: ['36', '37', '38', '39', '40', '41'], colors: ['Negro Mate'], stock: 10, image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=700&q=80', description: 'Botas de inspiración rockera con plataforma robusta, cordones y suela de agarre.', videoCaption: 'Estilo alternativo para combinar con looks urbanos y góticos.', sizeGuide: '36: 23cm | 37: 23.5cm | 38: 24.5cm | 39: 25cm | 40: 25.5cm | 41: 26.5cm', complementId: 15 },
+      { id: 24, sku: 'VTX-ALT-24', name: 'Chaqueta Antifluido', category: 'Alternativo', price: 189900, oldPrice: 249000, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro', 'Vino oscuro'], stock: 8, image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80', description: 'Chaqueta biker de acabado oscuro con cierre frontal y silueta entallada.', videoCaption: 'Una capa protagonista para looks rockeros y alternativos.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 23 },
+      { id: 25, sku: 'VTX-CAS-25', name: 'Look Casual Urbano Everyday', category: 'Casual', price: 119900, oldPrice: 159000, discount: 25, variants: ['S', 'M', 'L', 'XL'], colors: ['Azul denim', 'Neutro'], stock: 15, image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=80', description: 'Prendas versátiles de inspiración urbana para combinar todos los días.', videoCaption: 'Comodidad casual con un estilo fresco y fácil de llevar.', sizeGuide: 'S: Pecho 92cm | M: Pecho 98cm | L: Pecho 104cm | XL: Pecho 110cm', complementId: 5 },
+      { id: 26, sku: 'VTX-ELE-26', name: 'Conjunto Elegante Sastre Moderno', category: 'Elegante', price: 199900, oldPrice: 259000, discount: 23, variants: ['S', 'M', 'L'], colors: ['Negro', 'Marfil'], stock: 7, image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80', description: 'Conjunto de líneas sastre y acabado pulido para oficina y eventos.', videoCaption: 'Elegancia contemporánea con una silueta limpia y sofisticada.', sizeGuide: 'S: Busto 88cm | M: Busto 94cm | L: Busto 100cm', complementId: 11 },
+      { id: 27, sku: 'VTX-ELE-27', name: 'Vestido Elegante Midi Noche', category: 'Elegante', price: 169900, oldPrice: 219000, discount: 22, variants: ['XS', 'S', 'M', 'L'], colors: ['Negro', 'Rojo vino'], stock: 9, image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80', description: 'Vestido midi de caída fluida para cenas, celebraciones y ocasiones especiales.', videoCaption: 'Una silueta elegante con movimiento y acabado refinado.', sizeGuide: 'XS: Busto 84cm | S: Busto 88cm | M: Busto 94cm | L: Busto 100cm', complementId: 29 },
+      { id: 28, sku: 'VTX-ALT-28', name: 'Chamarra', category: 'Alternativo', price: 120000, oldPrice: 120000, discount: 0, variants: ['S', 'M', 'L', 'XL'], colors: ['Alternativo'], stock: 12, image: 'assets/catalago/imagenes/dama/chamarra%20pose%201.jpeg', images: ['assets/catalago/imagenes/dama/chamarra%20pose%201.jpeg', 'assets/catalago/imagenes/dama/chamarra%20pose%202.jpeg', 'assets/catalago/imagenes/dama/chamarra%20pose%203.jpeg'], description: 'Chamarra versátil con una estética moderna y urbana para crear looks alternativos.', videoCaption: 'Tres poses reales para conocer los detalles de la chamarra.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 1 },
+      { id: 30, sku: 'VTX-CAL-30', name: 'Tacones Stiletto Clásicos', category: 'Calzado', price: 149900, oldPrice: 199000, discount: 25, variants: ['35', '36', '37', '38', '39', '40'], colors: ['Negro', 'Nude'], stock: 12, image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80', description: 'Tacones clásicos de punta estilizada para complementar atuendos formales.', videoCaption: 'Un básico elegante para eventos y looks de noche.', sizeGuide: '35: 22.5cm | 36: 23cm | 37: 23.5cm | 38: 24.5cm | 39: 25cm | 40: 25.5cm', complementId: 27 },
+      { id: 29, sku: 'VTX-ALT-29', name: 'Chamarra Cazadora', category: 'Alternativo', price: 180000, oldPrice: 180000, discount: 0, variants: ['S', 'M', 'L'], colors: ['Negro', 'Blanco', 'Beige'], stock: 12, image: 'assets/catalago/imagenes/dama/chamarra%20cazadora%201.jpeg', images: ['assets/catalago/imagenes/dama/chamarra%20cazadora%201.jpeg', 'assets/catalago/imagenes/dama/chamarra%20cazadora%202.jpeg', 'assets/catalago/imagenes/dama/chamarra%20cazadora%203.jpeg'], description: 'Cazadora urbana de corte versátil, diseñada para aportar un estilo moderno y alternativo a cualquier look. Su silueta favorecedora permite combinarla con prendas casuales, elegantes o góticas, ofreciendo comodidad y presencia en temporada fresca.', videoCaption: 'Tres vistas reales de la chamarra cazadora para apreciar su diseño y ajuste.', sizeGuide: 'S: Pecho 94cm | M: Pecho 100cm | L: Pecho 106cm', complementId: 28 },
+      { id: 29, sku: 'VTX-CAL-29', name: 'Tacones Plataforma Glam', category: 'Calzado', price: 159900, oldPrice: 209000, discount: 23, variants: ['35', '36', '37', '38', '39', '40'], colors: ['Negro', 'Plateado'], stock: 8, image: 'https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?auto=format&fit=crop&w=700&q=80', description: 'Tacones de plataforma con presencia llamativa para elevar tus looks de noche.', videoCaption: 'Diseño glamuroso pensado para fiestas y ocasiones especiales.', sizeGuide: '35: 22.5cm | 36: 23cm | 37: 23.5cm | 38: 24.5cm | 39: 25cm | 40: 25.5cm', complementId: 27 },
+      { id: 30, sku: 'VTX-ALT-30', name: 'Chaqueta Denim Alternativa Oversize', category: 'Alternativo', price: 149900, oldPrice: 199000, discount: 25, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro lavado', 'Denim azul'], stock: 11, image: 'https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=700&q=80', description: 'Chaqueta oversize para combinar con prendas urbanas y botas de plataforma.', videoCaption: 'Una alternativa cómoda para crear capas con carácter.', sizeGuide: 'S: Pecho 100cm | M: Pecho 106cm | L: Pecho 112cm | XL: Pecho 118cm', complementId: 23 },
+      { id: 31, sku: 'VTX-ALT-31', name: 'Chaqueta Café con Cremallera', category: 'Alternativo', price: 169900, oldPrice: 219900, discount: 23, variants: ['S', 'M', 'L', 'XL'], colors: ['Café'], stock: 12, image: 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20cremallera%201.jpeg', images: ['assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20cremallera%201.jpeg', 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20cremallera%202.jpeg', 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20cremallera%203.jpeg'], description: 'Dale actitud a tu look con esta chaqueta café de cuero y cremallera frontal. Su corte moderno se adapta perfecto a planes casuales y noches especiales.', videoCaption: 'Chaqueta café de cuero con acabado moderno y cremallera frontal.', sizeGuide: 'S: Pecho 94cm | M: Pecho 100cm | L: Pecho 106cm | XL: Pecho 112cm', complementId: 30 },
+      { id: 32, sku: 'VTX-CAS-32', name: 'Chaqueta Café con Botones', category: 'Casual', price: 169900, oldPrice: 219900, discount: 23, variants: ['S', 'M', 'L', 'XL'], colors: ['Café'], stock: 12, image: 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20boton%201.jpeg', images: ['assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20boton%201.jpeg', 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20boton%202.jpeg', 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20boton%203.jpeg'], description: 'Elegancia con alma urbana: chaqueta café de cuero con botones, ideal para elevar tus jeans, vestidos o conjuntos favoritos sin perder comodidad.', videoCaption: 'Chaqueta café con botones y diseño versátil para toda ocasión.', sizeGuide: 'S: Pecho 94cm | M: Pecho 100cm | L: Pecho 106cm | XL: Pecho 112cm', complementId: 25 },
+      { id: 33, sku: 'VTX-ELE-33', name: 'Gabán Vinotinto', category: 'Elegante', price: 189900, oldPrice: 249900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Vinotinto'], stock: 10, image: 'assets/catalago/imagenes/dama/gaban%20vinotinto%201.jpeg', images: ['assets/catalago/imagenes/dama/gaban%20vinotinto%201.jpeg', 'assets/catalago/imagenes/dama/gaban%20vinotinto%202.jpeg', 'assets/catalago/imagenes/dama/gaban%20vinotinto%203.jpeg'], description: 'Un gabán vinotinto lleno de carácter y sofisticación. La silueta larga y el tono profundo hacen que cualquier look se vea inmediatamente más elegante.', videoCaption: 'Gabán vinotinto de corte largo para un estilo elegante y cálido.', sizeGuide: 'S: Pecho 94cm | M: Pecho 100cm | L: Pecho 106cm | XL: Pecho 112cm', complementId: 27 },
+      { id: 34, sku: 'VTX-ELE-34', name: 'Gabán Negro con Capota', category: 'Elegante', price: 189900, oldPrice: 249900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro'], stock: 10, image: 'assets/catalago/imagenes/caballero/gaban%20negro%20capota%201.jpeg', images: ['assets/catalago/imagenes/caballero/gaban%20negro%20capota%201.jpeg', 'assets/catalago/imagenes/caballero/gaban%20negro%20capota%202.jpeg', 'assets/catalago/imagenes/caballero/gaban%20negro%20capota%203.jpeg'], description: 'Gabán negro con capota integrada: protección y presencia en una sola prenda. Un básico seguro para looks urbanos, elegantes y llenos de estilo.', videoCaption: 'Gabán negro con capota y caída moderna.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 24 },
+      { id: 35, sku: 'VTX-ELE-35', name: 'Gabán Negro', category: 'Elegante', price: 189900, oldPrice: 249900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro'], stock: 10, image: 'assets/catalago/imagenes/dama/gaban%20negro%201.jpeg', images: ['assets/catalago/imagenes/dama/gaban%20negro%201.jpeg', 'assets/catalago/imagenes/dama/gaban%20negro%202.jpeg', 'assets/catalago/imagenes/dama/gaban%20negro%203.jpeg'], description: 'El clásico que nunca falla. Gabán negro de corte pulido, perfecto para crear atuendos sofisticados con una energía moderna y atemporal.', videoCaption: 'Gabán negro clásico con silueta elegante.', sizeGuide: 'S: Pecho 94cm | M: Pecho 100cm | L: Pecho 106cm | XL: Pecho 112cm', complementId: 26 },
+      { id: 36, sku: 'VTX-ELE-36', name: 'Gabán Vinotinto Hombre', category: 'Elegante', price: 189900, oldPrice: 249900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Vinotinto'], stock: 10, image: 'assets/catalago/imagenes/caballero/gaban%20vinotinto%20h%201.jpeg', images: ['assets/catalago/imagenes/caballero/gaban%20vinotinto%20h%201.jpeg', 'assets/catalago/imagenes/caballero/gaban%20vinotinto%20h%202.jpeg', 'assets/catalago/imagenes/caballero/gaban%20vinotinto%20h%203.jpeg'], description: 'Presencia y estilo para él: gabán vinotinto con corte largo y acabado refinado. Combínalo con básico oscuro o tonos neutros para un look seguro.', videoCaption: 'Gabán vinotinto masculino de corte elegante.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 34 },
+      { id: 37, sku: 'VTX-ELE-37', name: 'Gabán Blanco Hombre', category: 'Elegante', price: 189900, oldPrice: 249900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Blanco'], stock: 10, image: 'assets/catalago/imagenes/caballero/gaban%20blanco%20h%201.jpeg', images: ['assets/catalago/imagenes/caballero/gaban%20blanco%20h%201.jpeg', 'assets/catalago/imagenes/caballero/gaban%20blanco%20h%202.jpeg', 'assets/catalago/imagenes/caballero/gaban%20blanco%20h%203.jpeg'], description: 'Limpio, fresco y poderoso: este gabán blanco masculino eleva cualquier look con una silueta sobria y una presencia imposible de ignorar.', videoCaption: 'Gabán blanco masculino con acabado pulido.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 36 },
+      { id: 38, sku: 'VTX-ELE-38', name: 'Gabán Blanco', category: 'Elegante', price: 189900, oldPrice: 249900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Blanco'], stock: 10, image: 'assets/catalago/imagenes/dama/gaban%20blanco%201.jpeg', images: ['assets/catalago/imagenes/dama/gaban%20blanco%201.jpeg', 'assets/catalago/imagenes/dama/gaban%20blanco%202.jpeg', 'assets/catalago/imagenes/dama/gaban%20blanco%203.jpeg'], description: 'Luminoso y sofisticado, este gabán blanco aporta un toque editorial a tus looks de temporada. Ideal para combinaciones claras o contrastes audaces.', videoCaption: 'Gabán blanco de corte largo y estilo sofisticado.', sizeGuide: 'S: Pecho 94cm | M: Pecho 100cm | L: Pecho 106cm | XL: Pecho 112cm', complementId: 35 },
+      { id: 39, sku: 'VTX-ALT-39', name: 'Chamarra Negra', category: 'Alternativo', price: 159900, oldPrice: 209900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro'], stock: 12, image: 'assets/catalago/imagenes/caballero/chamarra%20negra%201.jpeg', images: ['assets/catalago/imagenes/caballero/chamarra%20negra%201.jpeg', 'assets/catalago/imagenes/caballero/chamarra%20negra%202.jpeg', 'assets/catalago/imagenes/caballero/chamarra%20negra%203.jpeg'], description: 'Una chamarra negra versátil que combina actitud y comodidad. Súper fácil de llevar con jeans, carguitos o looks monocromáticos.', videoCaption: 'Chamarra negra urbana con silueta versátil.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 24 },
+      { id: 40, sku: 'VTX-ELE-40', name: 'Gabán Negro Hombre', category: 'Elegante', price: 189900, oldPrice: 249900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro'], stock: 10, image: 'assets/catalago/imagenes/caballero/gaban%20negro%20h%201.jpeg', images: ['assets/catalago/imagenes/caballero/gaban%20negro%20h%201.jpeg', 'assets/catalago/imagenes/caballero/gaban%20negro%20h%202.jpeg', 'assets/catalago/imagenes/caballero/gaban%20negro%20h%203.jpeg'], description: 'Gabán negro masculino de presencia elegante y cortes limpios. La opción perfecta para capas de temporada que hacen lucir el look completo.', videoCaption: 'Gabán negro masculino para looks sofisticados.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 34 },
+      { id: 41, sku: 'VTX-ALT-41', name: 'Chamarra Blanca', category: 'Alternativo', price: 159900, oldPrice: 209900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Blanco'], stock: 12, image: 'assets/catalago/imagenes/caballero/chamarra%20blanca%201.jpeg', images: ['assets/catalago/imagenes/caballero/chamarra%20blanca%201.jpeg', 'assets/catalago/imagenes/caballero/chamarra%20blanca%202.jpeg', 'assets/catalago/imagenes/caballero/chamarra%20blanca%203.jpeg'], description: 'Una chamarra blanca fresca y llamativa para romper la rutina. Su estilo urbano aporta mucha personalidad a cualquier outfit.', videoCaption: 'Chamarra blanca urbana con diseño fresco.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 39 },
+      { id: 42, sku: 'VTX-ALT-42', name: 'Chaqueta Gris Urbana', category: 'Alternativo', price: 169900, oldPrice: 219900, discount: 23, variants: ['S', 'M', 'L', 'XL'], colors: ['Gris'], stock: 12, image: 'assets/catalago/imagenes/dama/chaqueta%20gris%20(1).jpeg', images: ['assets/catalago/imagenes/dama/chaqueta%20gris%20(1).jpeg', 'assets/catalago/imagenes/dama/chaqueta%20gris%20(2).jpeg', 'assets/catalago/imagenes/dama/chaqueta%20gris%20(3).jpeg'], description: 'Chaqueta gris de corte urbano y versátil, diseñada para aportar estructura y comodidad a looks casuales o alternativos. Su tono neutro permite combinarla fácilmente con prendas negras, denim o monocromáticas.', videoCaption: 'Chaqueta gris disponible en tres vistas para apreciar su corte y ajuste.', sizeGuide: 'S: Pecho 94cm | M: Pecho 100cm | L: Pecho 106cm | XL: Pecho 112cm', complementId: 25 },
+      { id: 43, sku: 'VTX-CAS-43', name: 'Chaqueta Café de Cuero', category: 'Casual', price: 179900, oldPrice: 229900, discount: 22, variants: ['S', 'M', 'L', 'XL'], colors: ['Café'], stock: 10, image: 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20(1).jpeg', images: ['assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20(1).jpeg', 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20(2).jpeg', 'assets/catalago/imagenes/dama/chaqueta%20cafe%20cuero%20(3).jpeg'], description: 'Chaqueta café de inspiración clásica con acabado de cuero y silueta versátil. Una prenda resistente y elegante que eleva cualquier conjunto diario sin perder comodidad.', videoCaption: 'Chaqueta café de cuero con diseño moderno y acabado versátil.', sizeGuide: 'S: Pecho 94cm | M: Pecho 100cm | L: Pecho 106cm | XL: Pecho 112cm', complementId: 32 },
+      { id: 44, sku: 'VTX-GOT-44', name: 'Vestido Gótico', category: 'Alternativo', price: 159900, oldPrice: 209900, discount: 24, variants: ['XS', 'S', 'M', 'L'], colors: ['Negro'], stock: 10, image: 'assets/catalago/imagenes/dama/vestido%20gotico%20(1).jpeg', images: ['assets/catalago/imagenes/dama/vestido%20gotico%20(1).jpeg', 'assets/catalago/imagenes/dama/vestido%20gotico%20(2).jpeg'], description: 'Vestido gótico de presencia intensa y silueta definida. Diseñado para eventos nocturnos y propuestas alternativas, combina una estética dramática con una caída cómoda.', videoCaption: 'Vestido gótico en negro con un estilo dramático y alternativo.', sizeGuide: 'XS: Busto 84cm | S: Busto 88cm | M: Busto 94cm | L: Busto 100cm', complementId: 22 },
+      { id: 45, sku: 'VTX-ALT-45', name: 'Corset con Encaje', category: 'Alternativo', price: 119900, oldPrice: 159900, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Negro / Encaje'], stock: 12, image: 'assets/catalago/imagenes/dama/corset%20con%20encaje%20(1).jpeg', images: ['assets/catalago/imagenes/dama/corset%20con%20encaje%20(1).jpeg', 'assets/catalago/imagenes/dama/corset%20con%20encaje%20(2).jpeg'], description: 'Corset con detalle de encaje que realza la silueta y aporta un acabado romántico con carácter gótico. Ideal para looks de noche, festivales o estilos editoriales.', videoCaption: 'Corset con encaje y ajuste estilizado.', sizeGuide: 'XS: Cintura 60-64cm | S: Cintura 65-69cm | M: Cintura 70-74cm | L: Cintura 75-80cm', complementId: 44 },
+      { id: 46, sku: 'VTX-CAL-46', name: 'Zapatos Urbanos', category: 'Calzado', price: 149900, oldPrice: 199900, discount: 25, variants: ['35', '36', '37', '38', '39', '40', '41', '42'], colors: ['Disponible según modelo'], stock: 10, image: 'assets/catalago/imagenes/zapatos/zapatos%20(1).jpeg', images: ['assets/catalago/imagenes/zapatos/zapatos%20(1).jpeg', 'assets/catalago/imagenes/zapatos/zapatos%20(2).jpeg'], description: 'Zapatos versátiles con diseño urbano y acabado pulido para completar outfits casuales o elegantes. Su silueta cómoda permite usarlos durante todo el día.', videoCaption: 'Zapatos disponibles en dos vistas para conocer su diseño.', sizeGuide: '35: 22.5cm | 36: 23cm | 37: 23.5cm | 38: 24.5cm | 39: 25cm | 40: 25.5cm | 41: 26.5cm | 42: 27cm', complementId: 7 },
+      { id: 47, sku: 'VTX-ACC-47', name: 'Gafas de Sol X2', category: 'Accesorios', price: 64900, oldPrice: 89000, discount: 27, variants: ['Única'], colors: ['Negro', 'Carey'], stock: 18, image: 'assets/catalago/imagenes/dama/gafas%20de%20sol%20X2%20(1).jpeg', images: ['assets/catalago/imagenes/dama/gafas%20de%20sol%20X2%20(1).jpeg', 'assets/catalago/imagenes/dama/gafas%20de%20sol%20X2%20(2).jpeg'], description: 'Gafas de sol X2 con diseño llamativo y protección UV para uso diario. Su montaje ligero aporta comodidad y un acabado moderno a looks casuales y alternativos.', videoCaption: 'Gafas de sol X2 con dos vistas de presentación.', sizeGuide: 'Ancho frontal: 14.2cm | Puente: 1.8cm | Varilla: 14.5cm', complementId: 6 },
+      { id: 48, sku: 'VTX-GOT-48', name: 'Vestido Pegado', category: 'Alternativo', price: 139900, oldPrice: 189900, discount: 26, variants: ['XS', 'S', 'M', 'L'], colors: ['Negro'], stock: 10, image: 'assets/catalago/imagenes/dama/vestido%20pegado%20(1).jpeg', images: ['assets/catalago/imagenes/dama/vestido%20pegado%20(1).jpeg', 'assets/catalago/imagenes/dama/vestido%20pegado%20(2).jpeg'], description: 'Vestido ajustado de silueta elegante y sensual, pensado para destacar la figura con comodidad. Fácil de combinar con chaquetas, botas o tacones.', videoCaption: 'Vestido ajustado disponible en dos vistas.', sizeGuide: 'XS: Busto 84cm | S: Busto 88cm | M: Busto 94cm | L: Busto 100cm', complementId: 44 },
+      { id: 49, sku: 'VTX-ACC-49', name: 'Gafas de Sol', category: 'Accesorios', price: 54900, oldPrice: 79000, discount: 30, variants: ['Única'], colors: ['Negro', 'Carey'], stock: 20, image: 'assets/catalago/imagenes/dama/gafas%20de%20sol%20(1).jpeg', images: ['assets/catalago/imagenes/dama/gafas%20de%20sol%20(1).jpeg', 'assets/catalago/imagenes/dama/gafas%20de%20sol%20(2).jpeg'], description: 'Gafas de sol con protección UV400 y marco ligero, ideales para llevar todos los días. Un accesorio práctico que completa tanto looks urbanos como elegantes.', videoCaption: 'Gafas de sol con presentación frontal y lateral.', sizeGuide: 'Ancho frontal: 14.2cm | Puente: 1.8cm | Varilla: 14.5cm', complementId: 47 },
+      { id: 50, sku: 'VTX-GOT-50', name: 'Vestido Gótico Cuadros', category: 'Alternativo', price: 169900, oldPrice: 219900, discount: 23, variants: ['XS', 'S', 'M', 'L'], colors: ['Negro / Cuadros'], stock: 9, image: 'assets/catalago/imagenes/dama/vestido%20gotico%20cuadros%20(1).jpeg', images: ['assets/catalago/imagenes/dama/vestido%20gotico%20cuadros%20(1).jpeg', 'assets/catalago/imagenes/dama/vestido%20gotico%20cuadros%20(2).jpeg', 'assets/catalago/imagenes/dama/vestido%20gotico%20cuadros%20(3).jpeg', 'assets/catalago/imagenes/dama/vestido%20gotico%20cuadros%20(4).jpeg'], description: 'Vestido gótico con estampado de cuadros y estética teatral. Su diseño combina contraste, movimiento y personalidad para convertirlo en una pieza protagonista.', videoCaption: 'Vestido gótico de cuadros mostrado en cuatro vistas.', sizeGuide: 'XS: Busto 84cm | S: Busto 88cm | M: Busto 94cm | L: Busto 100cm', complementId: 48 },
+      { id: 51, sku: 'VTX-CAS-51', name: 'Chamarra Café', category: 'Casual', price: 159900, oldPrice: 209900, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Café'], stock: 12, image: 'assets/catalago/imagenes/caballero/chamarra%20cafe%20%20(1).jpeg', images: ['assets/catalago/imagenes/caballero/chamarra%20cafe%20%20(1).jpeg', 'assets/catalago/imagenes/caballero/chamarra%20cafe%20%20(2).jpeg', 'assets/catalago/imagenes/caballero/chamarra%20cafe%20%20(3).jpeg'], description: 'Chamarra café masculina de corte moderno y versátil. Su tono cálido facilita combinaciones con denim, prendas negras o looks neutros de temporada.', videoCaption: 'Chamarra café masculina con tres vistas de detalle.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 32 },
+      { id: 52, sku: 'VTX-ELE-52', name: 'Camisa Elegante Blanca', category: 'Elegante', price: 89900, oldPrice: 119900, discount: 25, variants: ['S', 'M', 'L', 'XL'], colors: ['Blanco'], stock: 16, image: 'assets/catalago/imagenes/caballero/camisa%20elegante%20blanca%20(1).jpeg', images: ['assets/catalago/imagenes/caballero/camisa%20elegante%20blanca%20(1).jpeg', 'assets/catalago/imagenes/caballero/camisa%20elegante%20blanca%20(2).jpeg'], description: 'Camisa blanca elegante con corte limpio y acabado pulido. Una pieza esencial para oficina, eventos y combinaciones formales que requieren presencia y comodidad.', videoCaption: 'Camisa elegante blanca con acabado formal.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 37 },
+      { id: 53, sku: 'VTX-CAS-53', name: 'Chaqueta de Jean', category: 'Casual', price: 149900, oldPrice: 199900, discount: 25, variants: ['S', 'M', 'L', 'XL'], colors: ['Azul Denim'], stock: 14, image: 'assets/catalago/imagenes/caballero/chaqueta%20de%20jean%20(1).jpeg', images: ['assets/catalago/imagenes/caballero/chaqueta%20de%20jean%20(1).jpeg', 'assets/catalago/imagenes/caballero/chaqueta%20de%20jean%20(2).jpeg', 'assets/catalago/imagenes/caballero/chaqueta%20de%20jean%20(3).jpeg'], description: 'Chaqueta de jean clásica con estructura cómoda y estilo atemporal. Perfecta para looks de calle, capas ligeras y outfits casuales durante todo el año.', videoCaption: 'Chaqueta de jean disponible en tres vistas.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 25 },
+      { id: 54, sku: 'VTX-CAS-54', name: 'Camisa Estampada Personalizada', category: 'Casual', price: 89900, oldPrice: 119900, discount: 25, variants: ['S', 'M', 'L', 'XL'], colors: ['Estampado Personalizado'], stock: 12, image: 'assets/catalago/imagenes/caballero/camisa%20estampada%20personalizada%20(1).jpeg', images: ['assets/catalago/imagenes/caballero/camisa%20estampada%20personalizada%20(1).jpeg', 'assets/catalago/imagenes/caballero/camisa%20estampada%20personalizada%20(2).jpeg'], description: 'Camisa estampada personalizada con un diseño llamativo y corte cómodo. Una propuesta ideal para expresar estilo propio en looks diarios y urbanos.', videoCaption: 'Camisa estampada personalizada presentada en dos vistas.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 53 },
+      { id: 55, sku: 'VTX-CAS-55', name: 'Camisa Estampada', category: 'Casual', price: 79900, oldPrice: 109900, discount: 27, variants: ['S', 'M', 'L', 'XL'], colors: ['Estampado'], stock: 15, image: 'assets/catalago/imagenes/caballero/camisa%20estampada%20(1).jpeg', images: ['assets/catalago/imagenes/caballero/camisa%20estampada%20(1).jpeg', 'assets/catalago/imagenes/caballero/camisa%20estampada%20(2).jpeg'], description: 'Camisa estampada de corte cómodo y diseño fresco. Lleva personalidad a tus looks casuales con una prenda fácil de combinar y adecuada para uso diario.', videoCaption: 'Camisa estampada disponible en dos vistas.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 54 },
+      { id: 56, sku: 'VTX-CAS-56', name: 'Pantalón Estampado', category: 'Casual', price: 129900, oldPrice: 169900, discount: 24, variants: ['28', '30', '32', '34', '36'], colors: ['Estampado'], stock: 12, image: 'assets/catalago/imagenes/caballero/pantalon%20estampado%201.jpeg', images: ['assets/catalago/imagenes/caballero/pantalon%20estampado%201.jpeg', 'assets/catalago/imagenes/caballero/pantalon%20estampado%202.jpeg'], description: 'Pantalón estampado con ajuste cómodo y diseño llamativo. Una pieza versátil para crear looks urbanos con personalidad y equilibrio visual.', videoCaption: 'Pantalón estampado mostrado en dos vistas.', sizeGuide: '28: Cintura 72cm | 30: Cintura 77cm | 32: Cintura 82cm | 34: Cintura 87cm | 36: Cintura 92cm', complementId: 55 },
+      { id: 57, sku: 'VTX-GOT-57', name: 'Vestido Estampado', category: 'Alternativo', price: 149900, oldPrice: 199900, discount: 25, variants: ['XS', 'S', 'M', 'L'], colors: ['Estampado'], stock: 10, image: 'assets/catalago/imagenes/dama/vestido%20estampado%20%20(1).jpeg', images: ['assets/catalago/imagenes/dama/vestido%20estampado%20%20(1).jpeg', 'assets/catalago/imagenes/dama/vestido%20estampado%20%20(2).jpeg'], description: 'Vestido estampado con silueta femenina y diseño llamativo. Ideal para destacarse en reuniones, eventos creativos y ocasiones donde quieras mostrar tu estilo propio.', videoCaption: 'Vestido estampado disponible en dos vistas.', sizeGuide: 'XS: Busto 84cm | S: Busto 88cm | M: Busto 94cm | L: Busto 100cm', complementId: 50 }
+    ];
+
+    const DEFAULT_SITE_CONFIG = {
+      whatsappUrl: 'https://wa.me/573161035995',
+      tiktokUrl: 'https://www.tiktok.com/',
+      presentationPhoto: 'assets/contactanos/danielavertix2.jpeg',
+      presentationBio: 'Creé VÉRTIX con una misión clara: que no tengas que elegir entre un solo estilo para expresarte. Selecciono personalmente cada prenda casual, pieza elegante, bota gótica y accesorio verificando la calidad de las telas, hormas y acabados reales antes de enviarlo a tu casa.',
+      customCategoryLabel: 'Nueva Colección',
+      subpages: {
+        'Casual': {
+          title: 'Moda Casual VÉRTIX',
+          desc: 'Prendas cómodas, versátiles y frescas para tu día a día con estilo propio.'
+        },
+        'Elegante': {
+          title: 'Moda Elegante VÉRTIX',
+          desc: 'Cortes sastre, telas fluidas y piezas sofisticadas para oficina, eventos y ocasiones especiales.'
+        },
+        'Alternativo': {
+          title: 'Estilo Alternativo & Gótico',
+          desc: 'Diseños urbanos, corsets, botas y estética vanguardista de alto impacto.'
+        },
+        'Calzado': {
+          title: 'Calzado & Botas VÉRTIX',
+          desc: 'Desde botas góticas de plataforma hasta calzado casual-elegante con horma garantizada.'
+        },
+        'Accesorios': {
+          title: 'Accesorios, Joyería & Relojes',
+          desc: 'Gafas UV400, sombreros, anillos en plata 925, chokers y cronógrafos minimalistas.'
+        },
+        'Personalizada': {
+          title: 'Colección Especial VÉRTIX',
+          desc: 'Descubre nuevas prendas y estilos de temporada.'
+        }
+      }
+    };
+
+    let siteConfig = JSON.parse(localStorage.getItem('vertix_site_config_db') || 'null') || DEFAULT_SITE_CONFIG;
+    if (!siteConfig.presentationPhoto || siteConfig.presentationPhoto === '161780.jpg') {
+      siteConfig.presentationPhoto = 'assets/contactanos/danielavertix2.jpeg';
+      localStorage.setItem('vertix_site_config_db', JSON.stringify(siteConfig));
+    }
+    if (siteConfig.customCategoryLabel === 'Deportivo') {
+      siteConfig.customCategoryLabel = 'Nueva Colección';
+    }
+    if (siteConfig.subpages && siteConfig.subpages.Personalizada && siteConfig.subpages.Personalizada.title === 'Colección Deportiva VÉRTIX') {
+      siteConfig.subpages.Personalizada = {
+        title: 'Colección Especial VÉRTIX',
+        desc: 'Descubre nuevas prendas y estilos de temporada.'
+      };
+    }
+    localStorage.setItem('vertix_site_config_db', JSON.stringify(siteConfig));
+
+    const storedAdminProducts = JSON.parse(localStorage.getItem('vertix_catalog_db') || 'null');
+    let adminProducts = Array.isArray(storedAdminProducts) ? storedAdminProducts : DEFAULT_CATALOG;
+    const deletedProductIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+    if (Array.isArray(deletedProductIds) && deletedProductIds.length) {
+      const deletedSet = new Set(deletedProductIds.map(id => Number(id)));
+      adminProducts = adminProducts.filter(product => !deletedSet.has(Number(product.id)));
+    }
+    adminProducts = adminProducts.filter(product => product.id !== 2 && product.id !== 11);
+    localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
+    const missingCatalogProducts = DEFAULT_CATALOG.filter(product => !adminProducts.some(existing => existing.id === product.id));
+    if (missingCatalogProducts.length > 0) adminProducts = [...adminProducts, ...missingCatalogProducts];
+    const finalDeletedIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+    if (Array.isArray(finalDeletedIds) && finalDeletedIds.length) {
+      const finalDeletedSet = new Set(finalDeletedIds.map(id => Number(id)));
+      adminProducts = adminProducts.filter(product => !finalDeletedSet.has(Number(product.id)));
+    }
+    if (!Array.isArray(storedAdminProducts)) {
+      localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
+    }
+
+    function syncCatalogStorage() {
+      localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
+      if ('BroadcastChannel' in window) {
+        const catalogChannel = new BroadcastChannel('vertix_catalog');
+        catalogChannel.postMessage({
+          type: 'catalog-updated',
+          products: adminProducts,
+          updatedAt: Date.now()
+        });
+        catalogChannel.close();
+      }
+    }
+
+    document.getElementById('kpiActiveProducts').textContent = adminProducts.length;
+    document.getElementById('tabProductBadge').textContent = adminProducts.length;
+
+    // ==========================================
+    // RENDER ORDERS TABLE
+    // ==========================================
+    function formatCOP(value) {
+      return `$${Number(value || 0).toLocaleString('es-CO')} COP`;
+    }
+
+    function updateKPIs() {
+      const pendingOrders = adminOrders.filter(order =>
+        order.status === 'Nuevo Pedido'
+      ).length;
+      const confirmedRevenue = adminOrders
+        .filter(order => ['Confirmado / Pagado', 'Enviado', 'Entregado'].includes(order.status))
+        .reduce((sum, order) => sum + Number(order.total || 0), 0);
+
+      document.getElementById('kpiTotalOrders').textContent = adminOrders.length;
+      document.getElementById('kpiPendingOrders').textContent = pendingOrders;
+      document.getElementById('kpiTotalRevenue').textContent = formatCOP(confirmedRevenue);
+      document.getElementById('tabOrderBadge').textContent = adminOrders.length;
+    }
+
+    function getStatusBadgeStyle(status) {
+      const styles = {
+        'Nuevo Pedido': 'bg-vertix-lavenderLight border-vertix-lavender text-vertix-charcoal',
+        'Confirmado / Pagado': 'bg-white border-vertix-violet/40 text-vertix-violet',
+        'Enviado': 'bg-vertix-smoke border-vertix-violet/30 text-vertix-charcoal',
+        'Entregado': 'bg-vertix-violet text-white border-vertix-violet',
+        'Cancelado': 'bg-white border-vertix-muted/40 text-vertix-muted'
+      };
+      return styles[status] || 'bg-vertix-smoke border-vertix-lavender text-vertix-charcoal';
+    }
+
+    function getOrderProductDetails(order) {
+      if (Array.isArray(order.itemDetails) && order.itemDetails.length) {
+        return order.itemDetails.map(detail => {
+          const product = adminProducts.find(item => item.id === Number(detail.productId));
+          return {
+            ...detail,
+            name: detail.name || product?.name || 'Producto',
+            category: detail.category || product?.category || 'Otros',
+            image: detail.image || product?.image || 'https://placehold.co/160x200/E6E0F8/2D2A32?text=V%C3%89RTIX',
+            unitPrice: Number(detail.unitPrice ?? detail.price ?? product?.price ?? 0),
+            variant: detail.variant || detail.talla || 'Única',
+            color: detail.color || '',
+            qty: Number(detail.qty || 1)
+          };
+        });
+      }
+      return [];
+    }
+
+    function renderOrderProductCard(detail) {
+      return `
+        <article class="flex gap-2.5 rounded-xl border border-vertix-lavender bg-white p-2">
+          <img src="${detail.image}" alt="${detail.name}" onerror="this.src='https://placehold.co/160x200/E6E0F8/2D2A32?text=V%C3%89RTIX'" class="w-14 h-16 rounded-lg object-cover bg-vertix-smoke shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-vertix-charcoal leading-tight">${detail.name}</p>
+            <p class="text-[10px] text-vertix-muted mt-1">Talla/variante: <strong class="text-vertix-charcoal">${detail.variant}</strong>${detail.color ? ` · Color: ${detail.color}` : ''}</p>
+            <div class="flex flex-wrap items-center justify-between gap-1 mt-1.5">
+              <span class="text-vertix-muted">Cant. <strong class="text-vertix-charcoal">${detail.qty}</strong></span>
+              <span class="font-extrabold text-vertix-violet">${formatCOP(detail.unitPrice)} c/u</span>
+            </div>
+            <p class="text-right text-[11px] font-bold text-vertix-charcoal mt-1">Subtotal ${formatCOP(detail.unitPrice * detail.qty)}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderExpandableOrderProducts(order) {
+      const details = getOrderProductDetails(order);
+      if (!details.length) {
+        return `<p class="text-xs text-vertix-charcoal font-medium leading-relaxed">${order.items || 'Sin detalle estructurado'}</p>`;
+      }
+
+      const grouped = {};
+      details.forEach(detail => {
+        if (!grouped[detail.category]) grouped[detail.category] = [];
+        grouped[detail.category].push(detail);
+      });
+
+      const visibleDetails = details.slice(0, 2);
+      const extraDetails = details.slice(2);
+      const groupedExtra = {};
+      extraDetails.forEach(detail => {
+        if (!groupedExtra[detail.category]) groupedExtra[detail.category] = [];
+        groupedExtra[detail.category].push(detail);
+      });
+
+      const visibleHtml = visibleDetails.map(detail => renderOrderProductCard(detail)).join('');
+      if (!extraDetails.length) {
+        return `<div class="grid grid-cols-1 gap-2 min-w-[280px]">${visibleHtml}</div>`;
+      }
+
+      const extraHtml = Object.entries(groupedExtra).map(([category, items]) => `
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-vertix-violet mb-1">${category}</p>
+          <div class="grid grid-cols-1 gap-2">${items.map(renderOrderProductCard).join('')}</div>
+        </div>
+      `).join('');
+      const panelId = `order-products-${String(order.id).replace(/[^a-zA-Z0-9]/g, '')}`;
+
+      return `
+        <div class="min-w-[280px] max-w-sm">
+          <div class="grid grid-cols-1 gap-2">${visibleHtml}</div>
+          <button type="button"
+            onclick="toggleOrderProducts('${panelId}', this)"
+            class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border border-vertix-lavender bg-vertix-lavenderLight px-3 py-2 text-[11px] font-bold text-vertix-charcoal hover:border-vertix-violet transition"
+            data-extra-count="${extraDetails.length}"
+            aria-expanded="false">
+            <span>Ver ${extraDetails.length} producto${extraDetails.length === 1 ? '' : 's'} más</span>
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </button>
+          <div id="${panelId}" class="hidden mt-2 space-y-3">${extraHtml}</div>
+        </div>
+      `;
+    }
+
+    function toggleOrderProducts(panelId, button) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const opening = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      button.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      const label = button.querySelector('span');
+      const icon = button.querySelector('[data-lucide]');
+      if (label) {
+        const count = button.dataset.extraCount || '';
+        label.textContent = opening
+          ? `Ocultar productos adicionales`
+          : `Ver ${count} producto${count === '1' ? '' : 's'} más`;
+      }
+      if (icon) icon.style.transform = opening ? 'rotate(180deg)' : '';
+      lucide.createIcons();
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById('ordersTableBody');
+      const query = document.getElementById('orderSearchInput').value.toLowerCase().trim();
+      const statusFilter = document.getElementById('orderStatusFilter').value;
+
+      const filtered = adminOrders.filter(o => {
+        const matchesStatus = statusFilter === 'Todos' || o.status === statusFilter;
+        const matchesQuery = !query ||
+          o.id.toLowerCase().includes(query) ||
+          o.customer.toLowerCase().includes(query) ||
+          o.city.toLowerCase().includes(query) ||
+          o.items.toLowerCase().includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="p-10 text-center text-vertix-muted text-sm">
+              <p class="font-bold text-vertix-charcoal mb-1">Aún no hay pedidos registrados</p>
+              <p class="text-xs">Este panel guarda pedidos solo en este navegador. Configura el enlace privado de Google Apps Script en Ajustes para revisar pedidos en línea desde otros dispositivos.</p>
+            </td>
+          </tr>
+        `;
+        updateKPIs();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(order => {
+        const waCleanPhone = '57' + order.phone.replace(/\D/g, '').replace(/^57/, '');
+        const waReplyText = encodeURIComponent(`Hola ${order.customer} ✨, te escribimos de VÉRTIX sobre tu pedido #${order.id}. Estado actual: *${order.status}*.`);
+
+        return `
+          <tr class="hover:bg-vertix-smoke/80 transition align-top">
+            <td class="p-4 whitespace-nowrap">
+              <span class="font-display font-extrabold text-vertix-violet block">#${order.id}</span>
+              <span class="text-[11px] text-vertix-muted">${order.date}</span>
+            </td>
+            <td class="p-4">
+              <p class="font-bold text-vertix-charcoal">${order.customer}</p>
+              <p class="text-xs text-vertix-muted">📱 ${order.phone}</p>
+              <p class="text-[11px] text-vertix-charcoal mt-0.5">📍 ${order.city} — ${order.address}</p>
+            </td>
+            <td class="p-4 min-w-[280px] max-w-sm">
+              ${renderExpandableOrderProducts(order)}
+              ${order.notes ? `<p class="text-[11px] text-vertix-violet mt-1 bg-vertix-lavenderLight/70 px-2 py-0.5 rounded inline-block">📝 ${order.notes}</p>` : ''}
+            </td>
+            <td class="p-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg bg-vertix-smoke border border-vertix-lavender text-xs font-semibold text-vertix-charcoal">
+                ${order.payment}
+              </span>
+            </td>
+            <td class="p-4 whitespace-nowrap font-display font-extrabold text-sm text-vertix-charcoal">
+              ${formatCOP(order.total)}
+            </td>
+            <td class="p-4 whitespace-nowrap">
+              <select 
+                onchange="quickChangeOrderStatus('${order.id}', this.value)"
+                class="px-2.5 py-1.5 rounded-xl border text-xs font-bold outline-none cursor-pointer ${getStatusBadgeStyle(order.status)}"
+              >
+                <option value="Nuevo Pedido" ${order.status === 'Nuevo Pedido' ? 'selected' : ''}>🟡 Nuevo Pedido</option>
+                <option value="Confirmado / Pagado" ${order.status === 'Confirmado / Pagado' ? 'selected' : ''}>🔵 Confirmado / Pagado</option>
+                <option value="Enviado" ${order.status === 'Enviado' ? 'selected' : ''}>🟣 Enviado</option>
+                <option value="Entregado" ${order.status === 'Entregado' ? 'selected' : ''}>🟢 Entregado</option>
+                <option value="Cancelado" ${order.status === 'Cancelado' ? 'selected' : ''}>🔴 Cancelado</option>
+              </select>
+            </td>
+            <td class="p-4 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <a 
+                  href="https://wa.me/${waCleanPhone}?text=${waReplyText}" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  title="Escribir al comprador por WhatsApp"
+                  class="p-2 rounded-xl bg-vertix-lavenderLight hover:bg-vertix-violet text-vertix-charcoal hover:text-white transition"
+                >
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </a>
+                <button 
+                  onclick="openEditOrderModal('${order.id}')" 
+                  title="Editar pedido"
+                  class="p-2 rounded-xl bg-vertix-lavenderLight hover:bg-vertix-violet text-vertix-charcoal hover:text-white transition"
+                >
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button 
+                  onclick="deleteOrder('${order.id}')" 
+                  title="Eliminar pedido"
+                  class="p-2 rounded-xl bg-vertix-smoke hover:bg-vertix-charcoal text-vertix-muted hover:text-white transition"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateKPIs();
+      lucide.createIcons();
+    }
+
+    function quickChangeOrderStatus(orderId, newStatus) {
+      const order = adminOrders.find(o => o.id === orderId);
+      if (order) {
+        order.status = newStatus;
+        syncOrdersStorage();
+        renderOrdersTable();
+        showToast(`✅ Pedido #${orderId} actualizado a "${newStatus}"`);
+      }
+    }
+
+    function openEditOrderModal(orderId) {
+      const order = adminOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      document.getElementById('orderModalTitle').textContent = `Editar Pedido #${order.id}`;
+      document.getElementById('editOrderIdHidden').value = order.id;
+      document.getElementById('editCustName').value = order.customer;
+      document.getElementById('editCustPhone').value = order.phone;
+      document.getElementById('editCustCity').value = order.city;
+      document.getElementById('editCustAddress').value = order.address;
+      document.getElementById('editOrderItems').value = order.items;
+      document.getElementById('editOrderPayment').value = order.payment;
+      document.getElementById('editOrderTotal').value = order.total;
+      document.getElementById('editOrderStatus').value = order.status;
+      document.getElementById('editOrderNotes').value = order.notes || '';
+
+      const details = getOrderProductDetails(order);
+      const cards = document.getElementById('editOrderProductCards');
+      cards.innerHTML = details.length
+        ? details.map(renderOrderProductCard).join('')
+        : `<p class="text-xs text-vertix-muted text-center py-4">${order.items || 'Sin detalle estructurado'}</p>`;
+      const selectedCount = details.reduce((sum, detail) => sum + detail.qty, 0);
+      document.getElementById('editOrderItemCount').textContent =
+        `${selectedCount} artículo${selectedCount === 1 ? '' : 's'}`;
+
+      document.getElementById('editOrderModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openNewOrderModal() {
+      document.getElementById('orderModalTitle').textContent = 'Crear Nuevo Pedido Manual';
+      document.getElementById('editOrderIdHidden').value = '';
+      document.getElementById('orderEditForm').reset();
+      document.getElementById('editOrderProductCards').innerHTML =
+        '<p class="text-xs text-vertix-muted text-center py-4 md:col-span-2">Los productos aparecerán aquí al abrir un pedido creado por el cliente.</p>';
+      document.getElementById('editOrderItemCount').textContent = '0 artículos';
+      document.getElementById('editOrderModal').classList.remove('hidden');
+    }
+
+    function closeEditOrderModal() {
+      document.getElementById('editOrderModal').classList.add('hidden');
+    }
+
+    function saveOrderChanges(e) {
+      e.preventDefault();
+      const existingId = document.getElementById('editOrderIdHidden').value;
+      const payload = {
+        customer: document.getElementById('editCustName').value.trim(),
+        phone: document.getElementById('editCustPhone').value.trim(),
+        city: document.getElementById('editCustCity').value.trim(),
+        address: document.getElementById('editCustAddress').value.trim(),
+        items: document.getElementById('editOrderItems').value.trim(),
+        payment: document.getElementById('editOrderPayment').value,
+        total: Number(document.getElementById('editOrderTotal').value),
+        status: document.getElementById('editOrderStatus').value,
+        notes: document.getElementById('editOrderNotes').value.trim()
+      };
+
+      if (existingId) {
+        const idx = adminOrders.findIndex(o => o.id === existingId);
+        if (idx > -1) {
+          adminOrders[idx] = { ...adminOrders[idx], ...payload };
+          showToast(`💾 Cambios guardados en pedido #${existingId}`);
+        }
+      } else {
+        const now = new Date();
+        const newId = `VTX-${Math.floor(1001 + Math.random() * 8999)}`;
+        adminOrders.unshift({
+          id: newId,
+          date: `${now.toLocaleDateString('es-CO')} ${now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`,
+          ...payload
+        });
+        showToast(`✨ Nuevo pedido #${newId} registrado`);
+      }
+
+      syncOrdersStorage();
+      closeEditOrderModal();
+      renderOrdersTable();
+    }
+
+    function deleteOrder(orderId) {
+      const order = adminOrders.find(item => item.id === orderId);
+      if (!order) return;
+      if (!confirm(`¿Eliminar definitivamente el pedido #${orderId}?\nEsta acción no se puede deshacer.`)) return;
+      adminOrders = adminOrders.filter(o => o.id !== orderId);
+      syncOrdersStorage();
+      renderOrdersTable();
+      showToast(`🗑️ Pedido #${orderId} eliminado`);
+    }
+
+    // ==========================================
+    // PARSE & IMPORT WHATSAPP MESSAGE
+    // ==========================================
+    function openImportWhatsAppModal() {
+      document.getElementById('rawWhatsAppText').value = '';
+      document.getElementById('importWhatsAppModal').classList.remove('hidden');
+    }
+
+    function closeImportWhatsAppModal() {
+      document.getElementById('importWhatsAppModal').classList.add('hidden');
+    }
+
+    function parseAndImportWhatsApp() {
+      const text = document.getElementById('rawWhatsAppText').value.trim();
+      if (!text) return;
+
+      const idMatch = text.match(/#(VTX-\d+)/i);
+      const nameMatch = text.match(/Cliente:\*?\s*(.+)/i);
+      const phoneMatch = text.match(/Teléfono:\*?\s*(.+)/i);
+      const deliveryMatch = text.match(/Entrega:\*?\s*(.+)/i);
+      const paymentMatch = text.match(/Medio de Pago:\*?\s*(.+)/i);
+      const totalMatch = text.match(/TOTAL A PAGAR:\s*\$?([\d.,]+)/i);
+
+      const bulletLines = text.split('\n').filter(l => l.trim().startsWith('•')).join(', ');
+      const deliveryParts = deliveryMatch ? deliveryMatch[1].split('-') : ['Colombia', 'Por confirmar'];
+      const parsedTotal = totalMatch ? Number(totalMatch[1].replace(/\./g, '').replace(/,/g, '')) : 150000;
+
+      const now = new Date();
+      const newOrder = {
+        id: idMatch ? idMatch[1].toUpperCase() : `VTX-${Math.floor(1050 + Math.random() * 8000)}`,
+        date: `${now.toLocaleDateString('es-CO')} ${now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`,
+        customer: nameMatch ? nameMatch[1].trim() : 'Cliente WhatsApp',
+        phone: phoneMatch ? phoneMatch[1].trim() : '316 103 5995',
+        city: deliveryParts[0].trim(),
+        address: deliveryParts.slice(1).join('-').trim() || 'Dirección en chat',
+        items: bulletLines || 'Productos importados desde WhatsApp',
+        payment: paymentMatch ? paymentMatch[1].trim() : 'Pago Contraentrega',
+        total: parsedTotal,
+        status: 'Nuevo Pedido',
+        notes: 'Importado desde mensaje de WhatsApp'
+      };
+
+      adminOrders.unshift(newOrder);
+      syncOrdersStorage();
+      closeImportWhatsAppModal();
+      renderOrdersTable();
+      showToast(`📲 Pedido #${newOrder.id} importado con éxito`);
+    }
+
+    // ==========================================
+    // CATALOG EDITOR LOGIC
+    // ==========================================
+    function renderAdminProducts() {
+      const grid = document.getElementById('adminProductsGrid');
+      document.getElementById('kpiActiveProducts').textContent = adminProducts.length;
+      document.getElementById('tabProductBadge').textContent = adminProducts.length;
+      grid.innerHTML = adminProducts.map(prod => `
+        <div class="bg-white rounded-2xl border border-vertix-lavender p-4 flex gap-3.5 items-center shadow-xs">
+          <img src="${prod.image}" alt="${prod.name}" onerror="this.src='https://placehold.co/200x250/E6E0F8/2D2A32?text=V%C3%89RTIX'" class="w-20 h-24 rounded-xl object-cover shrink-0 bg-vertix-smoke" />
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase text-vertix-violet">${prod.category}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-vertix-lavenderLight text-vertix-charcoal">Stock: ${prod.stock}</span>
+            </div>
+            <h4 class="font-display font-bold text-xs sm:text-sm text-vertix-charcoal line-clamp-1">${prod.name}</h4>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-sm text-vertix-violet">${formatCOP(prod.price)}</span>
+              <span class="text-[10px] font-bold text-vertix-charcoal">-${prod.discount}% OFF</span>
+            </div>
+            <div class="pt-1.5 flex items-center gap-2">
+              <button onclick="openProductEditorModal(${prod.id})" class="px-3 py-1.5 rounded-lg bg-vertix-lavenderLight hover:bg-vertix-violet text-vertix-charcoal hover:text-white text-[11px] font-bold transition flex items-center gap-1">
+                <i data-lucide="edit-2" class="w-3 h-3"></i>
+                <span>Editar</span>
+              </button>
+              <button onclick="deleteAdminProduct(${prod.id})" class="px-2.5 py-1.5 rounded-lg bg-vertix-smoke hover:bg-vertix-charcoal text-vertix-muted hover:text-white text-[11px] font-bold transition">
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      updateKPIs();
+      lucide.createIcons();
+    }
+
+    function openProductEditorModal(prodId = null) {
+      if (prodId) {
+        const prod = adminProducts.find(p => p.id === prodId);
+        document.getElementById('prodEditorTitle').textContent = `Editar: ${prod.name}`;
+        document.getElementById('editProdId').value = prod.id;
+        document.getElementById('editProdName').value = prod.name;
+        document.getElementById('editProdCat').value = prod.category;
+        document.getElementById('editProdStock').value = prod.stock;
+        document.getElementById('editProdPrice').value = prod.price;
+        document.getElementById('editProdDiscount').value = prod.discount;
+        document.getElementById('editProdImage').value = prod.image;
+      } else {
+        document.getElementById('prodEditorTitle').textContent = 'Agregar Nuevo Producto al Catálogo';
+        document.getElementById('editProdId').value = '';
+        document.getElementById('editProdName').value = '';
+        document.getElementById('editProdStock').value = 10;
+        document.getElementById('editProdPrice').value = 120000;
+        document.getElementById('editProdDiscount').value = 20;
+        document.getElementById('editProdImage').value = 'https://images.unsplash.com/photo-1605812860427-4024433a70fd?auto=format&fit=crop&w=600&q=80';
+      }
+      document.getElementById('productEditorModal').classList.remove('hidden');
+    }
+
+    function closeProductEditorModal() {
+      document.getElementById('productEditorModal').classList.add('hidden');
+    }
+
+    function saveProductChanges(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('editProdId').value;
+      const priceVal = Number(document.getElementById('editProdPrice').value);
+      const discVal = Number(document.getElementById('editProdDiscount').value);
+      const computedOldPrice = discVal > 0 ? Math.round(priceVal / (1 - discVal / 100)) : priceVal;
+      const catVal = document.getElementById('editProdCat').value;
+
+      const defaultVariants = catVal === 'Calzado' || catVal === 'Pies' ? ['36', '37', '38', '39', '40'] :
+                              (catVal === 'Accesorios' || catVal === 'Cabeza') ? ['Única'] : ['S', 'M', 'L', 'XL'];
+
+      const data = {
+        name: document.getElementById('editProdName').value.trim(),
+        category: catVal,
+        stock: Number(document.getElementById('editProdStock').value),
+        price: priceVal,
+        oldPrice: computedOldPrice,
+        discount: discVal,
+        image: document.getElementById('editProdImage').value.trim()
+      };
+
+      if (idVal) {
+        const idx = adminProducts.findIndex(p => p.id === Number(idVal));
+        if (idx > -1) {
+          adminProducts[idx] = { ...adminProducts[idx], ...data };
+          showToast('✅ Producto actualizado y sincronizado con la tienda');
+        }
+      } else {
+        adminProducts.unshift({
+          id: Date.now(),
+          sku: `VTX-${Math.floor(100 + Math.random() * 899)}`,
+          variants: defaultVariants,
+          colors: ['Negro', 'Lavanda'],
+          videoCaption: 'Nuevo lanzamiento exclusivo de la colección VÉRTIX.',
+          sizeGuide: 'Consulta medidas exactas con asesoría por WhatsApp.',
+          complementId: 1,
+          ...data
+        });
+        showToast('✨ Nuevo producto publicado de inmediato en la tienda de clientes');
+      }
+
+      syncCatalogStorage();
+      closeProductEditorModal();
+      renderAdminProducts();
+    }
+
+    function deleteAdminProduct(id) {
+      adminProducts = adminProducts.filter(p => p.id !== id);
+      const deletedIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+      const deletedSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
+      deletedSet.add(Number(id));
+      localStorage.setItem('vertix_deleted_product_ids', JSON.stringify([...deletedSet]));
+      syncCatalogStorage();
+      renderAdminProducts();
+      showToast('🗑️ Producto eliminado de ambos catálogos');
+    }
+
+    // ==========================================
+    // TABS, CSV EXPORT & TOASTS
+    // ==========================================
+    function switchAdminTab(tab) {
+      const ordersSec = document.getElementById('ordersSection');
+      const productsSec = document.getElementById('productsSection');
+      const pagesSec = document.getElementById('pagesSection');
+      const tabOrdersBtn = document.getElementById('tabOrdersBtn');
+      const tabProductsBtn = document.getElementById('tabProductsBtn');
+      const tabPagesBtn = document.getElementById('tabPagesBtn');
+
+      const activeClass = 'px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-vertix-violet text-white transition flex items-center gap-2 shrink-0';
+      const inactiveClass = 'px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-vertix-smoke text-vertix-charcoal hover:bg-vertix-lavenderLight transition flex items-center gap-2 shrink-0';
+
+      ordersSec.classList.add('hidden');
+      productsSec.classList.add('hidden');
+      pagesSec.classList.add('hidden');
+      tabOrdersBtn.className = inactiveClass;
+      tabProductsBtn.className = inactiveClass;
+      tabPagesBtn.className = inactiveClass;
+
+      if (tab === 'orders') {
+        ordersSec.classList.remove('hidden');
+        tabOrdersBtn.className = activeClass;
+      } else if (tab === 'products') {
+        productsSec.classList.remove('hidden');
+        tabProductsBtn.className = activeClass;
+        renderAdminProducts();
+      } else if (tab === 'pages') {
+        pagesSec.classList.remove('hidden');
+        tabPagesBtn.className = activeClass;
+        renderSiteSettingsForm();
+      }
+      lucide.createIcons();
+    }
+
+    function renderSiteSettingsForm() {
+      document.getElementById('cfgWhatsappUrl').value = siteConfig.whatsappUrl || '';
+      document.getElementById('cfgTiktokUrl').value = siteConfig.tiktokUrl || '';
+      document.getElementById('cfgOrdersDashboardUrl').value = siteConfig.ordersDashboardUrl || '';
+      document.getElementById('cfgPresPhoto').value = siteConfig.presentationPhoto || 'assets/contactanos/danielavertix2.jpeg';
+      document.getElementById('cfgPresPreviewImg').src = siteConfig.presentationPhoto || 'assets/contactanos/danielavertix2.jpeg';
+      document.getElementById('cfgPresBio').value = siteConfig.presentationBio || '';
+      updateCloudOrdersDashboardLink();
+
+      const keys = ['Casual', 'Elegante', 'Alternativo', 'Calzado', 'Accesorios', 'Personalizada'];
+      const listContainer = document.getElementById('subpagesEditorList');
+      listContainer.innerHTML = keys.map(key => {
+        const sp = siteConfig.subpages[key] || { title: '', desc: '' };
+        const isCustom = key === 'Personalizada';
+        return `
+          <div class="p-4 rounded-2xl bg-vertix-smoke border border-vertix-lavender space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full bg-vertix-lavender text-vertix-charcoal font-extrabold text-[11px]">
+                ${isCustom ? 'Botón 7 (Nombre Editable)' : `Botón: ${key}`}
+              </span>
+            </div>
+            ${isCustom ? `
+              <div>
+                <label class="block font-bold text-vertix-violet mb-1">Nombre del Botón 7 en el Menú *</label>
+                <input type="text" id="cfgCustomBtnName" value="${siteConfig.customCategoryLabel || 'Nueva Colección'}" required class="w-full bg-white border border-vertix-violet rounded-xl px-3 py-1.5 font-bold outline-none" />
+              </div>
+            ` : ''}
+            <div>
+              <label class="block font-bold text-vertix-charcoal mb-1">Título de la Subpágina</label>
+              <input type="text" id="spTitle_${key}" value="${sp.title}" required class="w-full bg-white border border-vertix-lavender rounded-xl px-3 py-1.5 outline-none focus:border-vertix-violet" />
+            </div>
+            <div>
+              <label class="block font-bold text-vertix-charcoal mb-1">Descripción de la Subpágina</label>
+              <input type="text" id="spDesc_${key}" value="${sp.desc}" required class="w-full bg-white border border-vertix-lavender rounded-xl px-3 py-1.5 outline-none focus:border-vertix-violet" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveSiteSettings(e) {
+      e.preventDefault();
+      siteConfig.whatsappUrl = document.getElementById('cfgWhatsappUrl').value.trim();
+      siteConfig.tiktokUrl = document.getElementById('cfgTiktokUrl').value.trim();
+      siteConfig.ordersDashboardUrl = document.getElementById('cfgOrdersDashboardUrl').value.trim();
+      siteConfig.presentationPhoto = document.getElementById('cfgPresPhoto').value.trim();
+      siteConfig.presentationBio = document.getElementById('cfgPresBio').value.trim();
+
+      const customNameEl = document.getElementById('cfgCustomBtnName');
+      if (customNameEl) {
+        siteConfig.customCategoryLabel = customNameEl.value.trim() || 'Nueva Colección';
+        const optEl = document.getElementById('optCustomCat');
+        if (optEl) optEl.textContent = `${siteConfig.customCategoryLabel} (Botón 7)`;
+      }
+
+      ['Casual', 'Elegante', 'Alternativo', 'Calzado', 'Accesorios', 'Personalizada'].forEach(key => {
+        siteConfig.subpages[key] = {
+          title: document.getElementById(`spTitle_${key}`).value.trim(),
+          desc: document.getElementById(`spDesc_${key}`).value.trim()
+        };
+      });
+
+      localStorage.setItem('vertix_site_config_db', JSON.stringify(siteConfig));
+      updateCloudOrdersDashboardLink();
+      showToast('✨ Subpáginas, foto de presentación y redes sincronizadas con la tienda');
+    }
+
+    function updateCloudOrdersDashboardLink() {
+      const link = document.getElementById('cloudOrdersDashboardLink');
+      if (!link) return;
+      try {
+        const url = new URL(siteConfig.ordersDashboardUrl || '');
+        if (url.protocol !== 'https:' ||
+            url.hostname !== 'script.google.com' ||
+            !url.pathname.startsWith('/macros/s/') ||
+            !url.pathname.endsWith('/exec') ||
+            url.searchParams.get('view') !== 'admin') {
+          link.classList.add('hidden');
+          return;
+        }
+        link.href = url.toString();
+        link.classList.remove('hidden');
+      } catch (error) {
+        link.classList.add('hidden');
+      }
+    }
+
+    function exportOrdersCSV() {
+      syncOrdersStorage();
+
+      const headers = ['ID Pedido', 'Fecha', 'Cliente', 'Telefono', 'Ciudad', 'Direccion', 'Productos', 'Medio de Pago', 'Estado', 'Total COP', 'Notas', 'Ultima Actualizacion'];
+      const now = new Date();
+      const updateStamp = now.toLocaleString('es-CO');
+      const rows = adminOrders.map(o => [
+        o.id,
+        o.date,
+        o.customer,
+        o.phone,
+        o.city,
+        o.address,
+        o.items,
+        o.payment,
+        o.status,
+        o.total,
+        o.notes || '',
+        updateStamp
+      ].map(csvCell));
+
+      const csvContent = '\uFEFF' + [headers.map(csvCell).join(';'), ...rows.map(r => r.join(';'))].join('\r\n');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
+      link.download = `Pedidos_VERTIX_${now.toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      showToast(`📊 Excel actualizado con ${adminOrders.length} pedido(s)`);
+    }
+
+    function csvCell(value) {
+      let text = String(value ?? '');
+      if (/^[=+\-@]/.test(text)) text = "'" + text;
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    function updateOrderSyncLabel() {
+      const label = document.getElementById('orderSyncLabel');
+      if (label) {
+        label.textContent = `${adminOrders.length} pedido(s) local(es) en este navegador`;
+      }
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'bg-vertix-charcoal text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-vertix-violet/40 transition-all duration-300';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderOrdersTable();
+      renderAdminProducts();
+      updateOrderSyncLabel();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

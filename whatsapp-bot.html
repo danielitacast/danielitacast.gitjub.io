@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente VERTIX - Confirmación de pedido</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: linear-gradient(135deg, #f7f5fc 0%, #ece6f8 100%); }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <main class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-violet-100 overflow-hidden">
+    <header class="bg-[#5b21b6] text-white p-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-white text-[#5b21b6] flex items-center justify-center text-2xl">V</div>
+        <div>
+          <h1 class="font-bold">Asistente VERTIX</h1>
+          <p class="text-xs text-violet-100">Confirmación automática · en línea</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="p-5 space-y-4">
+      <div class="bg-violet-50 border border-violet-100 rounded-2xl p-4">
+        <p class="text-sm font-bold text-violet-950">Pedido recibido con éxito</p>
+        <p id="orderSummary" class="mt-1 text-xs text-violet-800"></p>
+      </div>
+
+      <div id="chat" class="space-y-3 min-h-36">
+        <div class="flex">
+          <div class="max-w-[85%] bg-gray-100 text-gray-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm">
+            ¡Hola! Gracias por comprar en VÉRTIX. Tu pedido quedó registrado y estamos preparando la confirmación.
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <div class="max-w-[85%] bg-[#25D366] text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm">
+            Quiero conocer el estado de mi pedido.
+          </div>
+        </div>
+        <div class="flex">
+          <div class="max-w-[85%] bg-gray-100 text-gray-800 rounded-2xl rounded-tl-sm px-4 py-3 text-sm">
+            Perfecto. La asesora recibirá el detalle completo por WhatsApp y te indicará el siguiente paso.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="openWhatsApp" class="rounded-xl bg-[#25D366] hover:bg-[#1fb95a] text-white px-3 py-3 text-sm font-bold">Abrir WhatsApp</button>
+        <a href="index.html" class="text-center rounded-xl border border-violet-200 text-violet-800 px-3 py-3 text-sm font-bold">Volver a la tienda</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const savedOrder = JSON.parse(localStorage.getItem('vertix_last_order') || 'null');
+    const orderId = params.get('order') || savedOrder?.orderId || 'PENDIENTE';
+    const customer = params.get('customer') || savedOrder?.customer || 'Cliente';
+    const total = params.get('total') || savedOrder?.total || '';
+    const email = params.get('email') || savedOrder?.email || '';
+
+    document.getElementById('orderSummary').textContent =
+      `Pedido ${orderId} · ${customer}${email ? ` · ${email}` : ''}${total ? ` · ${total} COP` : ''}`;
+
+    const fallbackMessage = [
+      `✨ NUEVO PEDIDO VÉRTIX (#${orderId}) ✨`,
+      `👤 Cliente: ${customer}`,
+      `💰 Total: ${total} COP`,
+      '',
+      'Confirmo mi pedido realizado desde la tienda web VÉRTIX.'
+    ].join('\n');
+
+    const whatsappUrl = savedOrder?.whatsappUrl ||
+      `https://wa.me/573161035995?text=${encodeURIComponent(fallbackMessage)}`;
+
+    document.getElementById('openWhatsApp').addEventListener('click', () => {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    window.setTimeout(() => {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }, 900);
+  </script>
+</body>
+</html>
